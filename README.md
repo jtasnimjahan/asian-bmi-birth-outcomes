@@ -1,76 +1,60 @@
-# Hidden overweight and adverse birth outcomes among Asian mothers in the United States, 2016–2023
+# BMI cut-offs and classification performance for maternal and perinatal outcomes among Asian mothers in the United States, 2016–2023
 
 Analytic code for:
 
-> Tasnim Jahan J, Afrose S. Hidden overweight and adverse birth outcomes among Asian mothers in the United States, 2016–2023: a population-based repeated cross-sectional study. Submitted to *Paediatric and Perinatal Epidemiology*, 2026.
+> Tasnim Jahan J, Afrose S. *BMI cut-offs and classification performance for maternal and perinatal outcomes among Asian mothers in the United States, 2016–2023.* Manuscript in preparation.
 
-**Manuscript status:** Under review at *Paediatric and Perinatal Epidemiology* (submitted 2 November 2026). This repository accompanies the submitted manuscript. Findings and scripts may be updated following peer review.
+The study uses US birth records to compare Asian and non-Asian mothers at identical prepregnancy BMI categories. It estimates absolute risks of gestational diabetes, hypertensive disorders of pregnancy, primary caesarean delivery, preterm birth, and small and large for gestational age; the BMI at which Asian risk matches the comparator's risk at BMI 25 and 30; and the classification performance of BMI cut-offs of 23 and 25 kg/m².
+
+**Manuscript status:** revised analysis in preparation. The code accompanying the November 2026 submission is preserved as release [`v1.0`](https://github.com/jtasnimjahan/asian-bmi-birth-outcomes/releases/tag/v1.0).
 
 ## Data
 
-This study uses the National Center for Health Statistics (NCHS) National Vital Statistics System (NVSS) Natality Public-Use Files, 2016–2023. The data are public and de-identified and are **not** included in this repository.
+The data are not included in this repository. They are publicly available from the National Center for Health Statistics:
 
-Download the files from: https://www.cdc.gov/nchs/data_access/vitalstatsonline.htm
+- **Source:** National Vital Statistics System (NVSS) Natality Public-Use Files
+- **Years:** 2016 to 2023 (one file per year)
+- **Download:** https://www.cdc.gov/nchs/data_access/vitalstatsonline.htm
+- **Documentation:** the NCHS User Guide for each year's Natality Public-Use File (same page)
+- **Birthweight reference for SGA and LGA:** Aris IM, et al. Pediatrics 2019 (sex-specific LMS values, 22–42 weeks; entered in `01`)
 
-Variable definitions follow the NCHS *User Guide to the Natality Public Use File* for each year.
+Download the eight files, then set the folders at the top of each script (`libname ana "/path/to/your/data";`, and in `01` the folder with the raw files).
 
 ## Software
 
-- SAS 9.4 with SAS/STAT and SAS/IML (PROC GLIMMIX, PROC MI, PROC MIANALYZE, PROC IML)
-- R 4.6.0 with ggplot2 (≥ 3.4.0), for figures
+- SAS 9.4 with SAS/STAT and SAS/IML (data preparation and all analyses)
+- R 4.x with ggplot2 (Figures 2 and 3, subgroup eFigure)
+- Python 3 with matplotlib (Figure 1)
 
-## Repository structure
+## Run order
 
-```
-README.md
-LICENSE
-.gitignore
-sas/
-  01_data_prep.sas
-  02_main_models.sas
-  03_sensitivity.sas
-r/
-  figures.R
-```
-
-## How to run
-
-1. Download the NVSS natality files for 2016–2023.
-2. Set the paths at the top of each SAS script:
-   ```sas
-   %let RAWDIR = /path/to/nvss/files;   /* 01_data_prep.sas only */
-   libname ana "/path/to/your/data";
-   %let OUTDIR = /path/to/your/output;
-   ```
-   In `01_data_prep.sas`, check that the eight file names (`f2016` to `f2023`) match the files you downloaded.
-3. Run the scripts in order:
-
-| Script | Purpose | Produces |
+| Order | Script | What it does |
 |---|---|---|
-| `sas/01_data_prep.sas` | Reads the 2016–2023 fixed-width files, pools them, applies the Figure 1 exclusions, derives variables, builds `ana.analytic_pooled` and the Asian + White analysis file `ana.wa`, compares excluded and included records | Figure 1 counts, Table 1, eTable 2 |
-| `sas/02_main_models.sas` | Asian vs White risk ratios; modified Poisson models (log link, sandwich variance), standardized risks, subgroup and spline analyses | Table 2, Table 3, Table 4, Figure 2, eTables 1, 3A, 4, 5B, eFigures 2 and 3 data |
-| `sas/03_sensitivity.sas` | Missing marital status (missing indicator, omitted, multiple imputation), eclampsia excluded, 2022–2023 only, spline robustness, E-values | eTable 3B, eTable 5A, eTable 6 |
-| `r/figures.R` | Plots from the SAS output (including `efig2_spline_grid.csv`) | Figure 2, eFigures 2 and 3 |
+| 1 | `sas/01_build_analytic_file.sas` | Reads and pools the 2016–2023 files, applies exclusions, derives outcomes (including SGA/LGA) |
+| 2 | `sas/02_risks_by_bmi.sas` | Unadjusted risks in identical BMI categories; Asian 23–<25 vs comparators at the same BMI and at 25–<30 |
+| 3 | `sas/03_risk_matched_bmi.sas` | Risk-matched BMI with simulation-based 95% CIs |
+| 4 | `sas/04_classification_auc.sas` | Sensitivity, specificity, PPV, NPV and share flagged at BMI ≥23 and ≥25; within-Asian and cross-population differences; per 1,000 records; AUC |
+| 5 | `sas/05_adjusted_and_subgroups.sas` | Included vs excluded records; adjusted standardized risks and interaction tests (with and without marital status); alternative Asian definition; Asian subgroups |
+| 6 | `sas/06_missing_data_sensitivity.sas` | Scenario-based sensitivity analysis for missing BMI; covariate missingness |
+| 7 | `sas/07_figure_data_table1.sas` | Data for Figure 2 and Table 1 (CSV) |
+| 8 | `r/figures.R` | Figures 2 and 3 and the subgroup eFigure |
+| 9 | `python/figure1_flow.py` | Figure 1 (flow of birth records) |
 
-`02_main_models.sas` and `03_sensitivity.sas` write RTF results files to `OUTDIR`; `01_data_prep.sas` prints its checks and tables to the SAS output window. Then set `out_dir` near the top of `r/figures.R` to the same results directory, and run the R script. `r/figures.R` requires `efig2_spline_grid.csv` generated by `02_main_models.sas`.
+Scripts 02–07 read `ana.analytic_sga`, which `01` creates. `r/figures.R` reads `fig2_curves.csv` and `fig2_observed.csv` written by `07`.
 
-**Reproducibility note:** Figure 2 and eFigure 3 values in `r/figures.R`, and the E-value inputs in `03_sensitivity.sas`, were transcribed from the SAS output reported in the manuscript (Table 3 and `02_main_models.sas`, Section 8a). If model estimates change, update these values accordingly. Raw NVSS files and model outputs are not included in this repository.
+## Methods in brief
 
-**Figures drawn by hand:** Figure 1 (flow diagram) and eFigure 1 (directed acyclic graph) were drawn in Microsoft PowerPoint. The Figure 1 counts are produced by `01_data_prep.sas`, Part A, and the eFigure 1 nodes correspond to the exposure, outcomes and covariates listed under Key analytic choices below.
-
-## Key analytic choices
-
-- **Population:** singleton live births to single-race non-Hispanic Asian mothers (primary) and non-Hispanic White mothers (comparison), BMI 13.0–69.9 kg/m².
-- **Exposure:** prepregnancy BMI in five Asian-specific categories based on the WHO action points (23.0 and 27.5 kg/m²): <18.5, 18.5–22.9 (reference), 23.0–24.9, 25.0–27.4, ≥27.5.
-- **Outcomes:** hypertensive disorders of pregnancy, caesarean delivery, preterm birth (<37 weeks), low birthweight (<2500 g).
-- **Covariates:** maternal age, education, marital status, live birth order, prenatal care timing, payment source, infant sex, smoking, nativity, birth year, and detailed Asian subgroup (Asian-only models).
-- **Multiple imputation:** FCS logistic for marital status, 50 imputations, seed 20260616.
+- **Populations:** non-Hispanic single-race Asian mothers vs all other mothers (non-Asian); non-Hispanic White mothers as a sensitivity comparator. Unit of analysis: singleton birth records.
+- **Primary analysis (unadjusted):** absolute risks with Wald 95% CIs in identical BMI categories; risk differences and risk ratios.
+- **Risk-matched BMI:** restricted cubic splines (5 knots at the 5th, 27.5th, 50th, 72.5th and 95th percentiles) fitted separately by population; 95% CIs from 1,000 parametric simulations of both curves; search limited to the Asian 1st–99th BMI percentiles.
+- **Classification performance:** CIs from 2,000 multinomial bootstrap draws of the cell counts (paired for within-Asian comparisons); AUC of the spline model with DeLong CIs computed on grouped data.
+- **Secondary adjusted analysis:** logistic models with a population × BMI category interaction, marginally standardized to the covariate distribution of Asian mothers, delta-method CIs.
+- **Missing data:** scenario-based reassignment of records with missing or implausible BMI (pre-specified thresholds for a material change); marital status, not reported by some jurisdictions from 2017, kept as a "not reported" category, with a model omitting it.
 
 ## License
 
-Code is released under the MIT License. See `LICENSE`.
+MIT. See `LICENSE`.
 
 ## Contact
 
-Jabin Tasnim Jahan, Department of Epidemiology and Biostatistics, University at Albany, State University of New York
-jtasnimjahan@albany.edu | ORCID: [0009-0009-9831-2830](https://orcid.org/0009-0009-9831-2830)
+Jabin Tasnim Jahan, Department of Epidemiology and Biostatistics, University at Albany, State University of New York. jtasnimjahan@albany.edu · ORCID 0009-0009-9831-2830
