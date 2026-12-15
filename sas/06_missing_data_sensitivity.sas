@@ -1,9 +1,10 @@
 /******************************************************************************
 *** 06_missing_data_sensitivity.sas
 ***
-*** Project : BMI cut-offs and classification performance for maternal and
-***           perinatal outcomes among Asian mothers in the United States,
-***           2016-2023 (NVSS natality public-use files)
+*** Project : Does a BMI cut-off of 23 kg/m2 identify higher-risk Asian
+***           mothers? Risk and classification performance for maternal and
+***           perinatal outcomes in a US population-based cross-sectional
+***           study, 2016-2023 (NVSS natality public-use files)
 *** Purpose : Scenario-based sensitivity analysis for missing or implausible
 ***           BMI: excluded records reassigned to <23, 23-<25 or 25-<30
 ***           under seven scenarios (uniform, differential by population,

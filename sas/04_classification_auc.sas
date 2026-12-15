@@ -1,9 +1,10 @@
 /******************************************************************************
 *** 04_classification_auc.sas
 ***
-*** Project : BMI cut-offs and classification performance for maternal and
-***           perinatal outcomes among Asian mothers in the United States,
-***           2016-2023 (NVSS natality public-use files)
+*** Project : Does a BMI cut-off of 23 kg/m2 identify higher-risk Asian
+***           mothers? Risk and classification performance for maternal and
+***           perinatal outcomes in a US population-based cross-sectional
+***           study, 2016-2023 (NVSS natality public-use files)
 *** Purpose : Classification performance of BMI >=23 and >=25 (sensitivity,
 ***           specificity, PPV, NPV, share flagged) by population; paired
 ***           within-Asian and independent cross-population differences with

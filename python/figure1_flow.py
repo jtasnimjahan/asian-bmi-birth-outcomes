@@ -1,9 +1,9 @@
 """
 figure1_flow_v2.py
 
-Project : BMI cut-offs and classification performance for maternal and
-          perinatal outcomes among Asian mothers in the United States,
-          2016-2023 (reframed manuscript)
+Project : Does a BMI cut-off of 23 kg/m2 identify higher-risk Asian mothers?
+           Risk and classification performance for maternal and perinatal
+           outcomes in a US population-based cross-sectional study, 2016-2023
 Purpose : Figure 1, flow of birth records
 Input   : counts from build_v2_gdm_sga_lga.sas, entered below
 Output  : Figure1.tiff (600 dpi), Figure1.png, Figure1.pdf

@@ -1,9 +1,10 @@
 /******************************************************************************
 *** 07_figure_data_table1.sas
 ***
-*** Project : BMI cut-offs and classification performance for maternal and
-***           perinatal outcomes among Asian mothers in the United States,
-***           2016-2023 (NVSS natality public-use files)
+*** Project : Does a BMI cut-off of 23 kg/m2 identify higher-risk Asian
+***           mothers? Risk and classification performance for maternal and
+***           perinatal outcomes in a US population-based cross-sectional
+***           study, 2016-2023 (NVSS natality public-use files)
 *** Purpose : Data for Figure 2 (unadjusted risk curves across BMI with
 ***           pointwise 95% CIs, and observed risk in 1-unit bins) and
 ***           Table 1 (characteristics with standardized differences).

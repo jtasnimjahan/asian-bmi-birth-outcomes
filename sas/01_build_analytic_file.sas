@@ -1,9 +1,10 @@
 /******************************************************************************
 *** 01_build_analytic_file.sas
 ***
-*** Project : BMI cut-offs and classification performance for maternal and
-***           perinatal outcomes among Asian mothers in the United States,
-***           2016-2023 (NVSS natality public-use files)
+*** Project : Does a BMI cut-off of 23 kg/m2 identify higher-risk Asian
+***           mothers? Risk and classification performance for maternal and
+***           perinatal outcomes in a US population-based cross-sectional
+***           study, 2016-2023 (NVSS natality public-use files)
 *** Purpose : Read the NVSS natality public-use files, 2016-2023, pool them
 ***           (ana.allyears), apply exclusions and derive the outcomes:
 ***           GDM, hypertensive disorder, primary caesarean, preterm birth,

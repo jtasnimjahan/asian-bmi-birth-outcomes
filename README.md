@@ -1,12 +1,12 @@
-# BMI cut-offs and classification performance for maternal and perinatal outcomes among Asian mothers in the United States, 2016–2023
+# Does a BMI cut-off of 23 kg/m² identify higher-risk Asian mothers? Risk and classification performance for maternal and perinatal outcomes in a US population-based cross-sectional study, 2016–2023
 
 Analytic code for:
 
-> Tasnim Jahan J, Afrose S. *BMI cut-offs and classification performance for maternal and perinatal outcomes among Asian mothers in the United States, 2016–2023.* Manuscript in preparation.
+> Tasnim Jahan J, Afrose S. *Does a BMI cut-off of 23 kg/m² identify higher-risk Asian mothers? Risk and classification performance for maternal and perinatal outcomes in a US population-based cross-sectional study, 2016–2023.* Manuscript in preparation.
 
 The study uses US birth records to compare Asian and non-Asian mothers at identical prepregnancy BMI categories. It estimates absolute risks of gestational diabetes, hypertensive disorders of pregnancy, primary caesarean delivery, preterm birth, and small and large for gestational age; the BMI at which Asian risk matches the comparator's risk at BMI 25 and 30; and the classification performance of BMI cut-offs of 23 and 25 kg/m².
 
-**Manuscript status:** revised analysis in preparation. The code accompanying the November 2026 submission is preserved as release [`v1.0`](https://github.com/jtasnimjahan/asian-bmi-birth-outcomes/releases/tag/v1.0).
+**Manuscript status:** Revised manuscript in preparation. The code accompanying the November 2026 submission is preserved as release [`v1.0`](https://github.com/jtasnimjahan/asian-bmi-birth-outcomes/releases/tag/v1.0).
 
 ## Data
 

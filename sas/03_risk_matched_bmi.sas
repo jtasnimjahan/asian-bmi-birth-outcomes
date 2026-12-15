@@ -1,9 +1,10 @@
 /******************************************************************************
 *** 03_risk_matched_bmi.sas
 ***
-*** Project : BMI cut-offs and classification performance for maternal and
-***           perinatal outcomes among Asian mothers in the United States,
-***           2016-2023 (NVSS natality public-use files)
+*** Project : Does a BMI cut-off of 23 kg/m2 identify higher-risk Asian
+***           mothers? Risk and classification performance for maternal and
+***           perinatal outcomes in a US population-based cross-sectional
+***           study, 2016-2023 (NVSS natality public-use files)
 *** Purpose : Risk-matched BMI: the Asian BMI at which unadjusted Asian risk
 ***           (restricted cubic spline, 5 knots) first reaches the
 ***           comparator's risk at BMI 25 and 30. 95% CIs from 1,000
