@@ -57,7 +57,7 @@ Changes that affect previously reported estimates are listed in `CHANGELOG.md`.
 ## Methods in brief
 
 - **Populations:** non-Hispanic single-race Asian mothers vs all other mothers (non-Asian); non-Hispanic White mothers as a sensitivity comparator. A sensitivity analysis also counts Hispanic and multiracial mothers with any Asian race (MRACE31). Unit of analysis: singleton birth records.
-- **Coding:** field positions and codes checked against the User Guide for every year, 2016–2023 (identical in all years).
+- **Coding:** field positions and codes checked against the User Guide for every year, 2016–2023 (see `docs/nvss_coding_verification.md`).
 - **Primary analysis (unadjusted):** absolute risks with Wald 95% CIs in identical BMI categories; risk differences and risk ratios.
 - **Risk-matched BMI:** restricted cubic splines (5 knots at the 5th, 27.5th, 50th, 72.5th and 95th percentiles) fitted separately by population; every intersection with the comparator's risk at BMI 25 and 30 is reported, searched within the BMI range supported by both populations (larger 1st to smaller 99th percentile); 95% CIs from 2,000 joint draws of both models' coefficients, with the share of draws with no or multiple intersections.
 - **Classification performance:** CIs from 2,000 multinomial bootstrap draws of the cell counts (paired for within-Asian comparisons); AUC of the spline model with DeLong CIs computed on grouped data.

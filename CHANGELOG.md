@@ -26,7 +26,7 @@ Verification:
 
 ### Alternative Asian definition (`05_adjusted_and_subgroups.sas`, Part 3)
 
-- **Error corrected:** the list of MRACE31 codes that include Asian race had code 23 (AIAN, NHOPI and White), which contains no Asian race, and omitted code 24 (AIAN, Asian and NHOPI). The corrected list is 4, 8, 11, 13, 14, 17, 19, 20, 22, 24, 25, 26, 27, 29, 30, 31. The codes are the same in the 2016–2023 User Guides.
+- **Error corrected:** the list of MRACE31 codes that include Asian race had code 23 (AIAN, NHOPI and White), which contains no Asian race, and omitted code 24 (AIAN, Asian and NHOPI). The corrected list is 4, 8, 11, 13, 14, 17, 19, 20, 22, 24, 25, 26, 27, 29, 30, 31. The MRACE31 list is identical in all eight User Guides, 2016–2023 (`docs/nvss_coding_verification.md`).
 - **Effect:** limited to the alternative-definition sensitivity analysis (eTable). The primary analysis uses MRACEHISP and is unaffected. Updated values: see the rerun of `05`.
 
 ### Reproducibility
