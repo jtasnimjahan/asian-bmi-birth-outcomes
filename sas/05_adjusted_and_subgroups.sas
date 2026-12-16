@@ -26,7 +26,7 @@ libname ana "&datadir";               /* SAS datasets (from 01)              */
 
 /* keep the full log for this run */
 proc printto log="&outdir/05_adjusted_and_subgroups.log" new; run;
-%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
+%put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
 %let outs6 = gdm htn_disorder primary_cs ptb sga lga;
 
 /* MRACE31 codes that include Asian, alone or in combination
@@ -472,5 +472,5 @@ proc export data=lrres_nomar outfile="&outdir/interaction_tests_no_marital.csv" 
 proc export data=altdef outfile="&outdir/alternative_asian_definition.csv" dbms=csv replace; run;
 proc export data=subgroups outfile="&outdir/asian_subgroups.csv" dbms=csv replace; run;
 
-%put NOTE: Run finished &sysdate9 &systime;
+%put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;

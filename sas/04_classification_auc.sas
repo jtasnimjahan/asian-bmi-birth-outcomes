@@ -24,7 +24,7 @@ libname ana "&datadir";               /* SAS datasets (from 01)              */
 
 /* keep the full log for this run */
 proc printto log="&outdir/04_classification_auc.log" new; run;
-%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
+%put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
 %let outs  = gdm htn_disorder primary_cs ptb lga;
 %let nboot = 2000;
 
@@ -297,5 +297,5 @@ proc export data=cells outfile="&outdir/classification_cells.csv" dbms=csv repla
 proc export data=cls outfile="&outdir/classification.csv" dbms=csv replace; run;
 proc export data=aucs outfile="&outdir/auc.csv" dbms=csv replace; run;
 
-%put NOTE: Run finished &sysdate9 &systime;
+%put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;

@@ -28,7 +28,7 @@ libname ana "&datadir";               /* SAS datasets (from 01)              */
 
 /* keep the full log for this run */
 proc printto log="&outdir/01_build_analytic_file.log" new; run;
-%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
+%put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
 
 /* NVSS public-use file names, as downloaded from CDC */
 %let f2016 = &raw./Nat2016PublicUS.c20170517.r20190620.txt;
@@ -317,5 +317,5 @@ proc freq data=ana.analytic_sga;
 run;
 title;
 
-%put NOTE: Run finished &sysdate9 &systime;
+%put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;

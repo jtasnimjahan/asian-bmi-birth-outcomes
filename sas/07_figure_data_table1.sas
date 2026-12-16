@@ -23,7 +23,7 @@ libname fig "&outdir";
 
 /* keep the full log for this run */
 proc printto log="&outdir/07_figure_data_table1.log" new; run;
-%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
+%put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
 
 %let outs6 = gdm htn_disorder primary_cs ptb sga lga;
 /* knots: 5th, 27.5th, 50th, 72.5th and 95th BMI percentiles, all records
@@ -326,5 +326,5 @@ proc print data=fig.table1 noobs;
 run;
 title;
 
-%put NOTE: Run finished &sysdate9 &systime;
+%put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;

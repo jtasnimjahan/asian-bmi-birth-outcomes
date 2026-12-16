@@ -22,7 +22,7 @@ libname ana "&datadir";               /* SAS datasets (from 01)              */
 
 /* keep the full log for this run */
 proc printto log="&outdir/02_risks_by_bmi.log" new; run;
-%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
+%put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
 
 data rs;
   set ana.analytic_sga(keep=asian raceeth bmi htn_disorder gdm primary_cs ptb sga lga);
@@ -111,5 +111,5 @@ title;
 proc export data=risk6 outfile="&outdir/risks_by_bmi.csv" dbms=csv replace; run;
 proc export data=contr6 outfile="&outdir/risk_contrasts.csv" dbms=csv replace; run;
 
-%put NOTE: Run finished &sysdate9 &systime;
+%put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;

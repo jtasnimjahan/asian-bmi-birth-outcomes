@@ -27,7 +27,7 @@ libname fig "&outdir";
 
 /* keep the full log for this run */
 proc printto log="&outdir/06_missing_data_sensitivity.log" new; run;
-%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
+%put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
 
 %let outs6 = gdm htn_disorder primary_cs ptb sga lga;
 
@@ -390,5 +390,5 @@ title;
 proc export data=covm outfile="&outdir/covariate_missingness.csv" dbms=csv replace; run;
 proc export data=marm outfile="&outdir/marital_not_reported_by_year.csv" dbms=csv replace; run;
 
-%put NOTE: Run finished &sysdate9 &systime;
+%put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;
