@@ -2,7 +2,16 @@
 
 Changes since release `v1.0` (code for the November 2026 submission) that affect previously reported estimates. Values before and after are as printed by the SAS scripts.
 
-## Unreleased (revised analysis, December 2026)
+## v2.1 (December 2026)
+
+Two sensitivity analyses added during manuscript revision. Neither changes any previously reported estimate; scripts 01–07 are unchanged.
+
+- **`08_htn_sensitivity.sas`:** eclampsia was not reported by all states before 2022 (User Guides: South Carolina and Tennessee missing in 2016, South Carolina in 2021). Hypertensive disorder results repeated for 2022–2023 and with eclampsia excluded. Asian BMI 23–<25 vs non-Asian: RR 0.79 at the same BMI and 0.61 vs BMI 25–<30 for 2022–2023, 0.77 and 0.58 with eclampsia excluded (main analysis 0.78 and 0.59). Version A reproduces the main results exactly.
+- **`09_gdm_matched_sensitivity.sas`:** gestational diabetes classification for every Asian cut-off from 18.0 to 26.0. The sensitivity-matched cut-off was 21.6 (sensitivity 78.7%, 66.8% flagged; non-Asian at 25: 78.2%, 57.3%); the proportion-matched cut-off was 22.5 (57.7% flagged, sensitivity 71.4%). The grid reproduces the main results at 23 and 25.
+- **`00_run_all.sas`** now runs 01–09. Both new logs have no errors or warnings.
+- **README:** run order updated; the table numbers in the CSV map now follow the revised manuscript.
+
+## v2.0 (revised analysis, December 2026)
 
 ### Risk-matched BMI (`03_risk_matched_bmi.sas`)
 

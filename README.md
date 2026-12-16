@@ -29,7 +29,7 @@ Download the eight files, then set the four folders at the top of `sas/00_run_al
 
 | Order | Script | What it does |
 |---|---|---|
-| 0 | `sas/00_run_all.sas` | Sets the paths once, runs 01–07 in order and searches every log for errors and warnings |
+| 0 | `sas/00_run_all.sas` | Sets the paths once, runs 01–09 in order and searches every log for errors and warnings |
 | 1 | `sas/01_build_analytic_file.sas` | Reads and pools the 2016–2023 files, applies exclusions, derives outcomes (including SGA/LGA) |
 | 2 | `sas/02_risks_by_bmi.sas` | Unadjusted risks in identical BMI categories; Asian 23–<25 vs comparators at the same BMI and at 25–<30 |
 | 3 | `sas/03_risk_matched_bmi.sas` | Risk-matched BMI: all intersections within the common supported BMI range, with simulation-based 95% CIs |
@@ -37,18 +37,22 @@ Download the eight files, then set the four folders at the top of `sas/00_run_al
 | 5 | `sas/05_adjusted_and_subgroups.sas` | Included vs excluded records; adjusted standardized risks and interaction tests (with and without marital status); alternative Asian definition; Asian subgroups |
 | 6 | `sas/06_missing_data_sensitivity.sas` | Scenario-based sensitivity analysis for missing BMI; covariate missingness |
 | 7 | `sas/07_figure_data_table1.sas` | Data for Figure 2 and Table 1 (CSV) |
-| 8 | `r/figures.R` | Figure 1 (flow of birth records), Figures 2 and 3 and the subgroup eFigure |
+| 8 | `sas/08_htn_sensitivity.sas` | Hypertensive disorders restricted to 2022–2023 (all states report eclampsia) and with eclampsia excluded |
+| 9 | `sas/09_gdm_matched_sensitivity.sas` | Gestational diabetes: Asian cut-offs 18.0–26.0 matched to the non-Asian cut-off of 25 on sensitivity or share flagged, with bootstrap CIs |
+| 10 | `r/figures.R` | Figure 1 (flow of birth records), Figures 2 and 3 and the subgroup eFigure |
 
-Scripts 02–07 read `ana.analytic_sga`, which `01` creates. Each script writes its complete log (`<script>.log`) and its results as CSV files to the output folder. `r/figures.R` draws every figure from those CSV files, with no values typed in. The Figure 1 counts are checked for reconciliation in `07` and again in `figures.R`, which stops if they do not add up:
+Scripts 02–09 read `ana.analytic_sga`, which `01` creates. Each script writes its complete log (`<script>.log`) and its results as CSV files to the output folder. `r/figures.R` draws every figure from those CSV files, with no values typed in. The Figure 1 counts are checked for reconciliation in `07` and again in `figures.R`, which stops if they do not add up:
 
 | CSV | Written by | Used for |
 |---|---|---|
-| `risks_by_bmi.csv`, `risk_contrasts.csv` | `02` | Table 2 |
-| `risk_matched_bmi.csv` | `03` | Table 3, Figure 2 |
-| `classification.csv`, `classification_cells.csv`, `auc.csv` | `04` | Table 4, Figure 3, AUC table |
+| `risks_by_bmi.csv`, `risk_contrasts.csv` | `02` | Table 2, eTables 2–3 |
+| `risk_matched_bmi.csv` | `03` | Table 2, Figure 2 |
+| `classification.csv`, `classification_cells.csv`, `auc.csv` | `04` | Table 3, Figure 3, eTable 4 |
 | `adjusted_risks*.csv`, `interaction_tests*.csv`, `missing_bmi_*.csv`, `alternative_asian_definition.csv`, `asian_subgroups.csv` | `05` | eTables, subgroup eFigure |
 | `missing_bmi_scenarios.csv`, `covariate_missingness.csv`, `marital_not_reported_by_year.csv` | `06` | eTables |
 | `fig2_curves.csv`, `fig2_observed.csv`, `table1.csv`, `fig1_flow.csv` | `07` | Figures 1 and 2, Table 1 |
+| `htn_sensitivity_contrasts.csv`, `htn_sensitivity_classification.csv` | `08` | eTable 10 |
+| `gdm_cutoff_grid.csv`, `gdm_matched_cutoffs.csv` | `09` | eTable 11 |
 
 Changes that affect previously reported estimates are listed in `CHANGELOG.md`.
 
@@ -61,6 +65,8 @@ Changes that affect previously reported estimates are listed in `CHANGELOG.md`.
 - **Classification performance:** CIs from 2,000 multinomial bootstrap draws of the cell counts (paired for within-Asian comparisons); AUC of the spline model with DeLong CIs computed on grouped data.
 - **Secondary adjusted analysis:** logistic models with a population × BMI category interaction, marginally standardized to the covariate distribution of Asian mothers, delta-method CIs.
 - **Missing data:** scenario-based reassignment of records with missing or implausible BMI (pre-specified thresholds for a material change); marital status, not reported by some jurisdictions from 2017, kept as a "not reported" category, with a model omitting it.
+- **Hypertensive disorders:** eclampsia was not reported by all states before 2022, so the analyses were repeated for 2022–2023 and with eclampsia excluded.
+- **Matched cut-offs for gestational diabetes:** Asian cut-offs from 18.0 to 26.0 (0.1 steps) closest to the non-Asian cut-off of 25 in sensitivity or in share flagged, with 2,000 multinomial bootstrap draws.
 
 ## License
 
