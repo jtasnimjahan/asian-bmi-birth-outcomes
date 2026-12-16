@@ -88,6 +88,22 @@ rm$label  <- ifelse(!rm$bound, sprintf("%.1f", rmb$bmi_int),
                     ifelse(rm$above, "Asian risk higher\nat every BMI",
                                      "Asian risk lower\nat every BMI"))
 stopifnot(!anyNA(rm$outcome), !anyNA(rm$eq_bmi))
+## Label placement: right of BMI 25 both curves lie above the reference
+## risk, so a label below and to the right of the marker is clear when it
+## starts beyond BMI 25; otherwise the label sits below the middle of the
+## dotted segment, between the line and the comparator curve.
+right <- rm$eq_bmi + 0.8 >= 25
+rm$lab_dx <- ifelse(right, 0.8, (25 - rm$eq_bmi) / 2)
+rm$lab_hj <- ifelse(right, 0, 0.5)
+rm$lab_vj <- ifelse(right, 1.3, 1.4)
+
+## corner for the no-match note, from where the curves run at BMI >= 40
+hi_right <- sapply(as.character(rm$outcome), function(o) {
+  d <- cur[cur$outcome == o, ]
+  max(d$hi[d$bmi >= 40]) > mean(range(c(d$lo, d$hi)))
+})
+rm$note_y  <- ifelse(hi_right, -Inf, Inf)
+rm$note_vj <- ifelse(hi_right, -0.4, 1.3)
 
 p2 <- ggplot(cur, aes(x = bmi, y = risk, colour = pop, fill = pop)) +
   geom_vline(xintercept = c(23, 25), colour = "grey80", linewidth = 0.3) +
@@ -107,13 +123,20 @@ p2 <- ggplot(cur, aes(x = bmi, y = risk, colour = pop, fill = pop)) +
   geom_point(data = subset(rm, !bound), aes(x = eq_bmi, y = ref_risk),
              inherit.aes = FALSE, shape = 21, size = 2, fill = "white",
              colour = "black", stroke = 0.6) +
-  geom_label(data = subset(rm, !bound), aes(x = eq_bmi, y = ref_risk, label = label),
-             inherit.aes = FALSE, size = 2.6, vjust = 1.4, label.size = 0,
+  ## value label placed where neither curve runs (rule above)
+  geom_label(data = subset(rm, !bound),
+             aes(x = eq_bmi + lab_dx, y = ref_risk, label = label,
+                 hjust = lab_hj, vjust = lab_vj),
+             inherit.aes = FALSE, size = 2.6, label.size = 0,
              label.padding = unit(0.08, "lines"), fill = "white") +
-  geom_label(data = subset(rm, bound), aes(x = eq_bmi, y = ref_risk, label = label),
-             inherit.aes = FALSE, size = 2.6, vjust = -0.3, hjust = 0,
-             label.size = 0, label.padding = unit(0.08, "lines"),
-             fill = "white", lineheight = 0.9) +
+  ## no supported intersection: note in the right-hand corner that the
+  ## curves leave empty (bottom if they run high at BMI >= 40, else top)
+  geom_text(data = subset(rm, bound),
+            aes(x = Inf, y = note_y, vjust = note_vj,
+                label = paste0("Dotted arrow: no match;\n",
+                               sub("\n", " ", label))),
+            inherit.aes = FALSE, size = 2.4, hjust = 1.02,
+            lineheight = 0.9) +
   facet_wrap(~ outcome, ncol = 3, scales = "free_y") +
   scale_colour_manual(values = pop_col, name = NULL) +
   scale_fill_manual(values = pop_col, name = NULL) +
@@ -150,17 +173,22 @@ names(f3w) <- sub("\u2265", "", names(f3w))
 
 p3 <- ggplot(f3, aes(x = flagged, y = sens, colour = pop)) +
   geom_abline(slope = 1, intercept = 0, colour = "grey85", linewidth = 0.3) +
+  ## arrows stop short of the >=23 point so the point stays visible;
+  ## White mothers dashed so they can be told apart where arrows overlap
   geom_segment(data = f3w, aes(x = flagged.25, y = sens.25,
-                               xend = flagged.23, yend = sens.23),
-               arrow = arrow(length = unit(0.07, "in"), type = "closed"),
-               linewidth = 0.6) +
+                               xend = flagged.25 + 0.88 * (flagged.23 - flagged.25),
+                               yend = sens.25 + 0.88 * (sens.23 - sens.25),
+                               linetype = pop),
+               arrow = arrow(length = unit(0.06, "in"), type = "closed"),
+               linewidth = 0.55, show.legend = FALSE) +
   geom_point(aes(shape = cut), size = 2, fill = "white", stroke = 0.7) +
   facet_wrap(~ outcome, ncol = 3) +
   scale_colour_manual(values = pop_col, name = NULL) +
   scale_shape_manual(values = c(16, 21), name = "BMI cut-off") +
+  scale_linetype_manual(values = pop_lty, guide = "none") +
   coord_cartesian(xlim = c(30, 75), ylim = c(35, 90)) +
   labs(x = "Records flagged (%)", y = "Sensitivity (%)",
-       caption = paste("Arrows run from the BMI \u226525 cut-off to \u226523.",
+       caption = paste("Arrows run from the BMI \u226525 cut-off to \u226523 (White mothers dashed).",
                        "Grey diagonal: sensitivity equal to the share flagged (no discrimination).")) +
   base_theme +
   theme(plot.caption = element_text(hjust = 0, size = 8))

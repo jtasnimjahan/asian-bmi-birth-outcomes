@@ -8,7 +8,7 @@
 *** Purpose : Data for Figure 2 (unadjusted risk curves across BMI with
 ***           pointwise 95% CIs, and observed risk in 1-unit bins) and
 ***           Table 1 (characteristics with standardized differences).
-*** Produces: fig2_curves.csv, fig2_observed.csv, table1.csv
+*** Produces: fig2_curves.csv, fig2_observed.csv, table1.csv, fig1_flow.csv
 *** Software: SAS 9.4 (SAS/STAT, SAS/IML)
 ******************************************************************************/
 
@@ -325,6 +325,74 @@ proc print data=fig.table1 noobs;
          sd_asian sd_nonasian sd_white 6.1 smd 6.2;
 run;
 title;
+
+/*============================================================================
+  Figure 1 data: flow of birth records, with reconciliation checks
+  (same exclusion rules as 01_build_analytic_file.sas)
+============================================================================*/
+data _null_;
+  set ana.allyears(keep=dplural bmi bmi_r mager mracehisp mbstate_rec) end=eof;
+  n_all + 1;
+  if dplural = 1 then do;
+    n_single + 1;
+    if 13.0 <= bmi <= 69.9 and bmi_r ne 9 then do;
+      n_bmi + 1;
+      if 12 <= mager <= 50 and mracehisp in (1,2,3,4,5,6,7)
+         and mbstate_rec in (1,2) then do;
+        n_analytic + 1;
+        if mracehisp = 4 then n_asian + 1;
+        else n_nonasian + 1;
+        if mracehisp = 1 then n_white + 1;
+      end;
+    end;
+  end;
+  if eof then do;
+    call symputx('n_all', n_all);       call symputx('n_single', n_single);
+    call symputx('n_bmi', n_bmi);       call symputx('n_analytic', n_analytic);
+    call symputx('n_asian', n_asian);   call symputx('n_nonasian', n_nonasian);
+    call symputx('n_white', n_white);
+  end;
+run;
+
+proc sql noprint;
+  select count(*), sum(asian = 1), sum(asian ne 1), sum(raceeth = 'NHWhite')
+    into :n_sga trimmed, :n_sga_asian trimmed, :n_sga_nonasian trimmed, :n_sga_white trimmed
+  from ana.analytic_sga;
+quit;
+
+data fig.fig1_flow;
+  length item $24 label $60;
+  item = 'all_records';     label = 'Birth records, 2016-2023';                n = &n_all;      output;
+  item = 'excl_plural';     label = 'Excluded: plural births';                 n = &n_all - &n_single;      output;
+  item = 'singletons';      label = 'Singleton births';                        n = &n_single;   output;
+  item = 'excl_bmi';        label = 'Excluded: missing or implausible BMI';    n = &n_single - &n_bmi;      output;
+  item = 'valid_bmi';       label = 'Valid prepregnancy BMI';                  n = &n_bmi;      output;
+  item = 'excl_other';      label = 'Excluded: missing age, race/ethnicity or nativity'; n = &n_bmi - &n_analytic; output;
+  item = 'analytic';        label = 'Analytic sample';                         n = &n_analytic; output;
+  item = 'asian';           label = 'Asian mothers (non-Hispanic, single race)'; n = &n_asian;   output;
+  item = 'nonasian';        label = 'Non-Asian mothers';                       n = &n_nonasian; output;
+  item = 'white';           label = 'Non-Hispanic White mothers';              n = &n_white;    output;
+  format n comma12.;
+run;
+
+/* Reconciliation: each step equals the previous step minus its exclusion;
+   Asian + non-Asian = analytic sample; White is a subset of non-Asian; the
+   counts derived from ana.allyears equal those in ana.analytic_sga. */
+data _null_;
+  ok = 1;
+  if &n_asian + &n_nonasian ne &n_analytic then ok = 0;
+  if &n_white > &n_nonasian then ok = 0;
+  if &n_sga ne &n_analytic or &n_sga_asian ne &n_asian
+     or &n_sga_nonasian ne &n_nonasian or &n_sga_white ne &n_white then ok = 0;
+  if ok then put 'NOTE: Figure 1 flow counts reconcile with each other and with ANA.ANALYTIC_SGA.';
+  else put 'WARNING: Figure 1 flow counts do not reconcile. Check 01 and 07.';
+run;
+
+title "Figure 1. Flow of birth records (reconciled)";
+proc print data=fig.fig1_flow noobs; run;
+title;
+
+proc export data=fig.fig1_flow outfile="&outdir/fig1_flow.csv" dbms=csv replace; run;
 
 %put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;

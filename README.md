@@ -39,9 +39,9 @@ Download the eight files, then set the four folders at the top of `sas/00_run_al
 | 6 | `sas/06_missing_data_sensitivity.sas` | Scenario-based sensitivity analysis for missing BMI; covariate missingness |
 | 7 | `sas/07_figure_data_table1.sas` | Data for Figure 2 and Table 1 (CSV) |
 | 8 | `r/figures.R` | Figures 2 and 3 and the subgroup eFigure |
-| 9 | `python/figure1_flow.py` | Figure 1 (flow of birth records) |
+| 9 | `python/figure1_flow.py` | Figure 1 (flow of birth records); run as `python figure1_flow.py "<output folder>"` |
 
-Scripts 02–07 read `ana.analytic_sga`, which `01` creates. Each script writes its complete log (`<script>.log`) and its results as CSV files to the output folder. `r/figures.R` draws every figure from those CSV files, with no values typed in:
+Scripts 02–07 read `ana.analytic_sga`, which `01` creates. Each script writes its complete log (`<script>.log`) and its results as CSV files to the output folder. `r/figures.R` and `python/figure1_flow.py` draw every figure from those CSV files, with no values typed in. The Figure 1 counts are checked for reconciliation in `07` and again in the Python script, which stops if they do not add up:
 
 | CSV | Written by | Used for |
 |---|---|---|
@@ -50,7 +50,7 @@ Scripts 02–07 read `ana.analytic_sga`, which `01` creates. Each script writes 
 | `classification.csv`, `classification_cells.csv`, `auc.csv` | `04` | Table 4, Figure 3, AUC table |
 | `adjusted_risks*.csv`, `interaction_tests*.csv`, `missing_bmi_*.csv`, `alternative_asian_definition.csv`, `asian_subgroups.csv` | `05` | eTables, subgroup eFigure |
 | `missing_bmi_scenarios.csv`, `covariate_missingness.csv`, `marital_not_reported_by_year.csv` | `06` | eTables |
-| `fig2_curves.csv`, `fig2_observed.csv`, `table1.csv` | `07` | Figure 2, Table 1 |
+| `fig2_curves.csv`, `fig2_observed.csv`, `table1.csv`, `fig1_flow.csv` | `07` | Figures 1 and 2, Table 1 |
 
 Changes that affect previously reported estimates are listed in `CHANGELOG.md`.
 
