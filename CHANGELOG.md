@@ -40,5 +40,5 @@ Verification:
 - **Logs and CSV outputs:** every script writes its complete log and its results as CSV files.
 - **Figures:** `r/figures.R` reads all plotted values from those CSV files. The earlier version typed in the Figure 2 risk-matched points, the Figure 3 values and the subgroup eFigure values.
 - **Figure 2:** now marks the risk-matched BMI for all six outcomes.
-- **Figure 1:** the flow counts are written by `07` to `fig1_flow.csv` and read by `figure1_flow.py`, which previously had them typed in. Both check that each step equals the previous step minus its exclusion, that Asian plus non-Asian equals the analytic sample, and that the counts match `ana.analytic_sga`.
+- **Figure 1:** the flow counts are written by `07` to `fig1_flow.csv` and drawn in `r/figures.R`. The previous Python script, which had them typed in, is removed, so the project needs only SAS and R. Both `07` and `figures.R` check that each step equals the previous step minus its exclusion, that Asian plus non-Asian equals the analytic sample, and that the counts match `ana.analytic_sga`.
 - **Figures 2 and 3, readability:** labels are now placed clear of the curves. Arrows stop short of the points they point to, and White mothers are drawn dashed in Figure 3. No values changed.

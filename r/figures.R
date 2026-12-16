@@ -3,13 +3,15 @@
 ## Project : Does a BMI cut-off of 23 kg/m2 identify higher-risk Asian mothers?
 ##           Risk and classification performance for maternal and perinatal
 ##           outcomes in a US population-based cross-sectional study, 2016-2023
-## Purpose : Figure 2  risk across BMI, Asian vs non-Asian, with the
+## Purpose : Figure 1  flow of birth records (counts checked for reconciliation)
+##           Figure 2  risk across BMI, Asian vs non-Asian, with the
 ##                     risk-matched BMI marked
 ##           Figure 3  sensitivity vs share of records flagged at BMI >=23
 ##                     and >=25, by population
 ##           eFigure   Asian subgroups: share flagged and sensitivity
 ## Input   : CSV files written by the SAS scripts (no values are typed in):
-##             fig2_curves.csv, fig2_observed.csv  07_figure_data_table1.sas
+##             fig1_flow.csv, fig2_curves.csv,
+##             fig2_observed.csv                   07_figure_data_table1.sas
 ##             risk_matched_bmi.csv                03_risk_matched_bmi.sas
 ##             classification.csv                  04_classification_auc.sas
 ##             asian_subgroups.csv                 05_adjusted_and_subgroups.sas
@@ -48,6 +50,94 @@ base_theme <- theme_classic(base_size = 10) +
         strip.text       = element_text(face = "bold", hjust = 0),
         legend.position  = "bottom",
         plot.background  = element_rect(colour = NA, fill = "white"))
+
+
+## ---------------------------------------------------------------------------
+## Figure 1. Flow of birth records (fig1_flow.csv from 07_figure_data_table1.sas)
+## ---------------------------------------------------------------------------
+
+fl <- read.csv(file.path(out_dir, "fig1_flow.csv"), stringsAsFactors = FALSE)
+names(fl) <- tolower(names(fl))
+N <- setNames(as.numeric(gsub(",", "", fl$n)), trimws(fl$item))
+
+## reconciliation: stop rather than draw a figure whose counts do not add up
+checks <- c(
+  "singletons = all records - plural births" =
+    N[["singletons"]] == N[["all_records"]] - N[["excl_plural"]],
+  "valid BMI = singletons - BMI exclusions" =
+    N[["valid_bmi"]] == N[["singletons"]] - N[["excl_bmi"]],
+  "analytic = valid BMI - other exclusions" =
+    N[["analytic"]] == N[["valid_bmi"]] - N[["excl_other"]],
+  "Asian + non-Asian = analytic" =
+    N[["asian"]] + N[["nonasian"]] == N[["analytic"]],
+  "White within non-Asian" =
+    N[["white"]] > 0 && N[["white"]] <= N[["nonasian"]],
+  "all exclusions positive" =
+    min(N[c("excl_plural", "excl_bmi", "excl_other")]) > 0)
+if (!all(checks))
+  stop("Figure 1 counts do not reconcile: ",
+       paste(names(checks)[!checks], collapse = "; "))
+message("Figure 1 counts reconcile.")
+
+cn <- function(k) format(N[[k]], big.mark = ",", scientific = FALSE, trim = TRUE)
+
+## boxes: x, y = lower-left corner (inches on an 8.6 x 7.4 canvas)
+MX <- 0.5; MW <- 3.6; BH <- 0.5; cx <- MX + MW / 2
+EX <- 4.55; EW <- 3.75
+bx <- data.frame(
+  x = c(rep(MX, 4), rep(EX, 3), 0.4, 4.6, 4.6),
+  y = c(6.65, 5.45, 4.25, 3.05, 6.05, 4.85, 3.65, 1.45, 1.45, 0.35),
+  w = c(rep(MW, 4), rep(EW, 3), 3.0, 3.6, 3.6),
+  h = c(rep(BH, 7), 0.95, 0.95, 0.75))
+bx$text <- c(
+  paste0("Birth records, United States, 2016–2023\n(NVSS natality files)  N = ", cn("all_records")),
+  paste0("Singleton births\nN = ", cn("singletons")),
+  paste0("Valid prepregnancy BMI\nN = ", cn("valid_bmi")),
+  paste0("Analytic sample\nN = ", cn("analytic"), " birth records"),
+  paste0("Excluded: plural births\nn = ", cn("excl_plural")),
+  paste0("Excluded: missing or implausible BMI\n(outside 13.0–69.9 kg/m²)  n = ", cn("excl_bmi")),
+  paste0("Excluded: missing maternal age, race/\nethnicity or nativity  n = ", cn("excl_other")),
+  paste0("Non-Hispanic, single race\nn = ", cn("asian")),
+  paste0("All other race/ethnicity groups\nn = ", cn("nonasian")),
+  paste0("Sensitivity comparator:\nnon-Hispanic White mothers\nn = ", cn("white")))
+bx$left <- c(rep(FALSE, 4), rep(TRUE, 3), rep(FALSE, 3))
+bx$ty   <- bx$y + bx$h / 2 - c(rep(0, 7), 0.12, 0.12, 0)
+heads <- data.frame(x = c(0.4 + 1.5, 4.6 + 1.8), y = 1.45 + 0.95 - 0.2,
+                    text = c("Asian mothers", "Non-Asian mothers"))
+
+## arrows (x, y, xend, yend) and plain connector lines
+ar <- data.frame(
+  x    = c(rep(cx, 3), rep(cx, 3), 1.9, 6.4, 6.4),
+  y    = c(6.65, 5.45, 4.25, 6.05 + BH / 2, 4.85 + BH / 2, 3.65 + BH / 2, 2.7, 2.7, 1.45),
+  xend = c(rep(cx, 3), rep(EX, 3), 1.9, 6.4, 6.4),
+  yend = c(5.45 + BH, 4.25 + BH, 3.05 + BH, 6.05 + BH / 2, 4.85 + BH / 2,
+           3.65 + BH / 2, 1.45 + 0.95, 1.45 + 0.95, 0.35 + 0.75))
+ln <- data.frame(x = c(cx, 1.9), y = c(3.05, 2.7), xend = c(cx, 6.4), yend = c(2.7, 2.7))
+
+p1 <- ggplot() +
+  geom_rect(data = bx, aes(xmin = x, xmax = x + w, ymin = y, ymax = y + h),
+            fill = NA, colour = "black", linewidth = 0.45) +
+  geom_text(data = subset(bx, !left), aes(x = x + w / 2, y = ty, label = text),
+            size = 3.2, lineheight = 1.05) +
+  geom_text(data = subset(bx, left), aes(x = x + 0.1, y = ty, label = text),
+            size = 3.2, lineheight = 1.05, hjust = 0) +
+  geom_text(data = heads, aes(x = x, y = y, label = text), size = 3.3,
+            fontface = "bold") +
+  geom_segment(data = ln, aes(x = x, y = y, xend = xend, yend = yend),
+               linewidth = 0.45) +
+  geom_segment(data = ar, aes(x = x, y = y, xend = xend, yend = yend),
+               linewidth = 0.45,
+               arrow = arrow(length = unit(0.07, "in"), type = "closed")) +
+  annotate("text", x = 0.4, y = 0.75, hjust = 0, size = 2.7, colour = "#333333",
+           lineheight = 1.05,
+           label = paste("Outcome-specific denominators exclude records with the",
+                         "outcome unknown; GDM excludes pre-existing diabetes;",
+                         "primary caesarean excludes prior caesarean.", sep = "\n")) +
+  coord_fixed(xlim = c(0, 8.6), ylim = c(0, 7.4), expand = FALSE) +
+  theme_void() +
+  theme(plot.background = element_rect(colour = NA, fill = "white"))
+
+save_fig(p1, "Figure1", 8.6, 7.4)
 
 
 ## ---------------------------------------------------------------------------

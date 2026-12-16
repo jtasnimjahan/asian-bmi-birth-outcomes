@@ -23,8 +23,7 @@ Download the eight files, then set the four folders at the top of `sas/00_run_al
 ## Software
 
 - SAS 9.4 with SAS/STAT and SAS/IML (data preparation and all analyses)
-- R 4.x with ggplot2 (Figures 2 and 3, subgroup eFigure)
-- Python 3 with matplotlib (Figure 1)
+- R 4.x with ggplot2 (all figures)
 
 ## Run order
 
@@ -38,10 +37,9 @@ Download the eight files, then set the four folders at the top of `sas/00_run_al
 | 5 | `sas/05_adjusted_and_subgroups.sas` | Included vs excluded records; adjusted standardized risks and interaction tests (with and without marital status); alternative Asian definition; Asian subgroups |
 | 6 | `sas/06_missing_data_sensitivity.sas` | Scenario-based sensitivity analysis for missing BMI; covariate missingness |
 | 7 | `sas/07_figure_data_table1.sas` | Data for Figure 2 and Table 1 (CSV) |
-| 8 | `r/figures.R` | Figures 2 and 3 and the subgroup eFigure |
-| 9 | `python/figure1_flow.py` | Figure 1 (flow of birth records); run as `python figure1_flow.py "<output folder>"` |
+| 8 | `r/figures.R` | Figure 1 (flow of birth records), Figures 2 and 3 and the subgroup eFigure |
 
-Scripts 02–07 read `ana.analytic_sga`, which `01` creates. Each script writes its complete log (`<script>.log`) and its results as CSV files to the output folder. `r/figures.R` and `python/figure1_flow.py` draw every figure from those CSV files, with no values typed in. The Figure 1 counts are checked for reconciliation in `07` and again in the Python script, which stops if they do not add up:
+Scripts 02–07 read `ana.analytic_sga`, which `01` creates. Each script writes its complete log (`<script>.log`) and its results as CSV files to the output folder. `r/figures.R` draws every figure from those CSV files, with no values typed in. The Figure 1 counts are checked for reconciliation in `07` and again in `figures.R`, which stops if they do not add up:
 
 | CSV | Written by | Used for |
 |---|---|---|
