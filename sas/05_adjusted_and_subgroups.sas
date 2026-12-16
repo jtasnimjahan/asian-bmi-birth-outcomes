@@ -388,9 +388,12 @@ title;
 
   data _s;
     set _s;
-    if grp = 'NonAsian' then call missing(rr_same, rr_2530, se1, se2);
-    rr_same_lo = rr_same*exp(-1.959964*se1); rr_same_hi = rr_same*exp(1.959964*se1);
-    rr_2530_lo = rr_2530*exp(-1.959964*se2); rr_2530_hi = rr_2530*exp(1.959964*se2);
+    if grp = 'NonAsian' then call missing(rr_same, rr_2530, se1, se2,
+                                          rr_same_lo, rr_same_hi, rr_2530_lo, rr_2530_hi);
+    else do;   /* reference group has no ratio; avoids "missing values generated" notes */
+      rr_same_lo = rr_same*exp(-1.959964*se1); rr_same_hi = rr_same*exp(1.959964*se1);
+      rr_2530_lo = rr_2530*exp(-1.959964*se2); rr_2530_hi = rr_2530*exp(1.959964*se2);
+    end;
     drop se1 se2;
   run;
 

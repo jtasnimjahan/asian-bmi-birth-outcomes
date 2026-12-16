@@ -34,7 +34,7 @@ libname _mkout clear;
 /* Search every log for problems: prints any ERROR, WARNING or
    uninitialized/invalid-data line, by script */
 data logcheck;
-  length script $40 line $300;
+  length fn $500 script $40 line $300;
   infile "&outdir/*.log" filename=fn truncover;
   input line $char300.;
   script = scan(fn, -1, '/\');
