@@ -14,10 +14,16 @@
 
 options nocenter ls=200 ps=max;
 
-/* Set this path before running: folder for SAS datasets (from 01) */
-libname ana "/path/to/your/data";
-%let outdir = /path/to/your/output;   /* folder for CSV exports */
+/* Paths: set once in 00_run_all.sas, or replace the placeholders below to
+   run this script on its own */
+%if not %symexist(datadir) %then %do; %let datadir = /path/to/your/data;   %end;
+%if not %symexist(outdir)  %then %do; %let outdir  = /path/to/your/output; %end;
+libname ana "&datadir";               /* SAS datasets (from 01)              */
 libname fig "&outdir";
+
+/* keep the full log for this run */
+proc printto log="&outdir/07_figure_data_table1.log" new; run;
+%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
 
 %let outs6 = gdm htn_disorder primary_cs ptb sga lga;
 /* knots: 5th, 27.5th, 50th, 72.5th and 95th BMI percentiles, all records
@@ -319,3 +325,6 @@ proc print data=fig.table1 noobs;
          sd_asian sd_nonasian sd_white 6.1 smd 6.2;
 run;
 title;
+
+%put NOTE: Run finished &sysdate9 &systime;
+proc printto; run;

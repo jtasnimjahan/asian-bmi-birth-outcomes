@@ -18,9 +18,17 @@
 
 options nocenter ls=200 ps=max;
 
-/* Set these paths before running */
-libname ana "/path/to/your/data";       /* folder for SAS datasets             */
-%let raw   = /path/to/nvss/files;       /* folder with the raw NVSS .txt files */
+/* Paths: set once in 00_run_all.sas, or replace the placeholders below to
+   run this script on its own */
+%if not %symexist(datadir) %then %do; %let datadir = /path/to/your/data;   %end;
+%if not %symexist(outdir)  %then %do; %let outdir  = /path/to/your/output; %end;
+libname ana "&datadir";               /* SAS datasets (from 01)              */
+%if not %symexist(rawdir) %then %do; %let rawdir = /path/to/nvss/files; %end;
+%let raw = &rawdir;                   /* folder with the raw NVSS .txt files */
+
+/* keep the full log for this run */
+proc printto log="&outdir/01_build_analytic_file.log" new; run;
+%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
 
 /* NVSS public-use file names, as downloaded from CDC */
 %let f2016 = &raw./Nat2016PublicUS.c20170517.r20190620.txt;
@@ -308,3 +316,6 @@ proc freq data=ana.analytic_sga;
   tables raceeth*gdm / nocol nopercent;
 run;
 title;
+
+%put NOTE: Run finished &sysdate9 &systime;
+proc printto; run;

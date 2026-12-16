@@ -18,13 +18,23 @@
 
 options nocenter ls=200 ps=max;
 
-/* Set this path before running: folder for SAS datasets (from 01) */
-libname ana "/path/to/your/data";
+/* Paths: set once in 00_run_all.sas, or replace the placeholders below to
+   run this script on its own */
+%if not %symexist(datadir) %then %do; %let datadir = /path/to/your/data;   %end;
+%if not %symexist(outdir)  %then %do; %let outdir  = /path/to/your/output; %end;
+libname ana "&datadir";               /* SAS datasets (from 01)              */
+
+/* keep the full log for this run */
+proc printto log="&outdir/05_adjusted_and_subgroups.log" new; run;
+%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
 %let outs6 = gdm htn_disorder primary_cs ptb sga lga;
 
 /* MRACE31 codes that include Asian, alone or in combination
    (User Guide, MRACE31, positions 105-106) */
-%let asiancodes = 4,8,11,13,14,17,19,20,22,23,25,26,27,29,30,31;
+/* Corrected December 2026: code 23 (AIAN, NHOPI and White) contains no
+   Asian race and was removed; code 24 (AIAN, Asian and NHOPI) was added.
+   Codes checked against the 2016-2023 User Guides (identical in all years). */
+%let asiancodes = 4,8,11,13,14,17,19,20,22,24,25,26,27,29,30,31;
 
 
 /*==========================================================================
@@ -329,7 +339,7 @@ title;
   For each group: risk at BMI 23-<25 and 25-<30, sensitivity and % flagged
   at >=23 and >=25; RR vs the group named NonAsian (same BMI and 25-<30)
 ==========================================================================*/
-%macro summ(in=, label=);
+%macro summ(in=, label=, out=);
 
   proc means data=&in noprint nway;
     class grp band;
@@ -395,6 +405,8 @@ title;
   run;
   title;
 
+  data &out; set _s; run;
+
 %mend summ;
 
 
@@ -421,7 +433,7 @@ data alt / view=alt;
   else do; grp = 'NonAsian'; output; end;
 run;
 
-%summ(in=alt, label=Part 3. Alternative Asian definition (comparator = no Asian race mention));
+%summ(in=alt, label=Part 3. Alternative Asian definition (comparator = no Asian race mention), out=altdef);
 
 
 /*==========================================================================
@@ -448,4 +460,17 @@ data sub / view=sub;
   else do; grp = 'NonAsian'; output; end;
 run;
 
-%summ(in=sub, label=Part 4. Asian subgroups (comparator = all non-Asian mothers));
+%summ(in=sub, label=Part 4. Asian subgroups (comparator = all non-Asian mothers), out=subgroups);
+
+/* exports for eTables and the subgroup eFigure */
+proc export data=mbs outfile="&outdir/missing_bmi_included_excluded.csv" dbms=csv replace; run;
+proc export data=mby outfile="&outdir/missing_bmi_by_year.csv" dbms=csv replace; run;
+proc export data=adjres outfile="&outdir/adjusted_risks.csv" dbms=csv replace; run;
+proc export data=lrres outfile="&outdir/interaction_tests.csv" dbms=csv replace; run;
+proc export data=adjres_nomar outfile="&outdir/adjusted_risks_no_marital.csv" dbms=csv replace; run;
+proc export data=lrres_nomar outfile="&outdir/interaction_tests_no_marital.csv" dbms=csv replace; run;
+proc export data=altdef outfile="&outdir/alternative_asian_definition.csv" dbms=csv replace; run;
+proc export data=subgroups outfile="&outdir/asian_subgroups.csv" dbms=csv replace; run;
+
+%put NOTE: Run finished &sysdate9 &systime;
+proc printto; run;

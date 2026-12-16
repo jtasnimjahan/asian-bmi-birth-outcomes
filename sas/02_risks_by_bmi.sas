@@ -14,8 +14,15 @@
 
 options nocenter ls=200 ps=max;
 
-/* Set this path before running: folder for SAS datasets (from 01) */
-libname ana "/path/to/your/data";
+/* Paths: set once in 00_run_all.sas, or replace the placeholders below to
+   run this script on its own */
+%if not %symexist(datadir) %then %do; %let datadir = /path/to/your/data;   %end;
+%if not %symexist(outdir)  %then %do; %let outdir  = /path/to/your/output; %end;
+libname ana "&datadir";               /* SAS datasets (from 01)              */
+
+/* keep the full log for this run */
+proc printto log="&outdir/02_risks_by_bmi.log" new; run;
+%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
 
 data rs;
   set ana.analytic_sga(keep=asian raceeth bmi htn_disorder gdm primary_cs ptb sga lga);
@@ -99,3 +106,10 @@ proc print data=contr6 noobs;
   format rd rd_lo rd_hi 6.2 rr rr_lo rr_hi 6.2;
 run;
 title;
+
+/* exports for tables and checks */
+proc export data=risk6 outfile="&outdir/risks_by_bmi.csv" dbms=csv replace; run;
+proc export data=contr6 outfile="&outdir/risk_contrasts.csv" dbms=csv replace; run;
+
+%put NOTE: Run finished &sysdate9 &systime;
+proc printto; run;

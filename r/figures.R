@@ -1,4 +1,4 @@
-## figures_v2.R
+## figures.R
 ##
 ## Project : Does a BMI cut-off of 23 kg/m2 identify higher-risk Asian mothers?
 ##           Risk and classification performance for maternal and perinatal
@@ -8,16 +8,17 @@
 ##           Figure 3  sensitivity vs share of records flagged at BMI >=23
 ##                     and >=25, by population
 ##           eFigure   Asian subgroups: share flagged and sensitivity
-## Input   : fig2_curves.csv and fig2_observed.csv from
-##           figures_tables_data.sas; Figure 3 and eFigure values are
-##           entered below from classification_auc.sas and
-##           sensitivity_analyses.sas (Part 4)
+## Input   : CSV files written by the SAS scripts (no values are typed in):
+##             fig2_curves.csv, fig2_observed.csv  07_figure_data_table1.sas
+##             risk_matched_bmi.csv                03_risk_matched_bmi.sas
+##             classification.csv                  04_classification_auc.sas
+##             asian_subgroups.csv                 05_adjusted_and_subgroups.sas
 ## Output  : .tiff (600 dpi) and .png
 ## Software: R 4.x, ggplot2
 
 library(ggplot2)
 
-## Folder that holds fig2_curves.csv and fig2_observed.csv
+## Folder that holds the CSV outputs of the SAS scripts (&outdir)
 out_dir <- "path/to/your/output"
 
 ## Set to TRUE to add White mothers to Figure 2 (sensitivity version)
@@ -68,17 +69,25 @@ prep <- function(d) {
 }
 cur <- prep(cur); obs <- prep(obs)
 
-## Risk-matched BMI vs non-Asian mothers at BMI 25 (from the simulation run):
-## Asian BMI at which Asian risk equals non-Asian risk at BMI 25.
-## GDM: Asian risk exceeds the reference across the whole Asian range.
+## Risk-matched BMI vs non-Asian mothers at BMI 25 (03_risk_matched_bmi.sas):
+## Asian BMI at which Asian risk equals non-Asian risk at BMI 25. Where there is
+## no supported intersection, an arrow runs to the edge of the common supported
+## BMI range with the status as label.
+rmb <- read.csv(file.path(out_dir, "risk_matched_bmi.csv"))
+names(rmb) <- tolower(names(rmb))
+rmb <- subset(rmb, trimws(comparator) == "NonAsian" & ref_bmi == 25 & int_no <= 1)
 rm <- data.frame(
-  outcome  = factor(outcome_key[c("gdm", "htn_disorder", "primary_cs", "ptb")],
-                    levels = outcome_key),
-  ref_risk = c(4.84, 6.50, 18.46, 7.29),
-  eq_bmi   = c(16.6, 26.9, 19.1, 24.9),
-  label    = c("Asian risk higher\nat every BMI", "26.9", "19.1", "24.9"),
-  bound    = c(TRUE, FALSE, FALSE, FALSE)
+  outcome  = factor(outcome_key[trimws(rmb$outcome)], levels = outcome_key),
+  ref_risk = rmb$ref_risk,
+  bound    = rmb$n_int == 0,
+  above    = grepl("above", rmb$status)
 )
+rm$eq_bmi <- ifelse(!rm$bound, rmb$bmi_int,
+                    ifelse(rm$above, rmb$supp_lo, rmb$supp_hi))
+rm$label  <- ifelse(!rm$bound, sprintf("%.1f", rmb$bmi_int),
+                    ifelse(rm$above, "Asian risk higher\nat every BMI",
+                                     "Asian risk lower\nat every BMI"))
+stopifnot(!anyNA(rm$outcome), !anyNA(rm$eq_bmi))
 
 p2 <- ggplot(cur, aes(x = bmi, y = risk, colour = pop, fill = pop)) +
   geom_vline(xintercept = c(23, 25), colour = "grey80", linewidth = 0.3) +
@@ -121,25 +130,23 @@ save_fig(p2, "Figure2", 7.5, 5.2)
 ## Figure 3. Sensitivity vs share flagged (classification_auc.sas, Table 1)
 ## ---------------------------------------------------------------------------
 
-f3 <- data.frame(
-  outcome = rep(c("gdm", "htn_disorder", "primary_cs", "ptb", "lga"), each = 6),
-  pop     = rep(rep(c("Asian", "NonAsian", "White"), each = 2), times = 5),
-  cut     = rep(c("≥23", "≥25"), times = 15),
-  flagged = c(52.51, 34.57, 71.85, 57.25, 67.42, 52.03,
-              52.83, 34.94, 72.04, 57.52, 67.58, 52.25,
-              50.97, 33.17, 70.41, 55.48, 66.08, 50.41,
-              52.83, 34.94, 72.04, 57.52, 67.58, 52.24,
-              52.82, 34.93, 72.03, 57.51, 67.58, 52.24),
-  sens    = c(66.97, 49.23, 87.40, 78.21, 84.16, 74.23,
-              72.33, 55.77, 84.43, 73.88, 82.81, 71.50,
-              57.08, 38.92, 78.04, 65.02, 74.98, 61.21,
-              59.54, 42.20, 74.07, 61.54, 69.82, 56.59,
-              69.07, 51.41, 82.34, 70.04, 78.97, 65.46)
-)
+cls <- read.csv(file.path(out_dir, "classification.csv"))
+names(cls) <- tolower(names(cls))
+cls <- subset(cls, trimws(tbl) == "1 Performance" &
+                   trimws(metric) %in% c("Sensitivity", "Flagged (%)"))
+cls$pop <- sub(" BMI >=.*$", "", trimws(cls$grp))
+cls$cut <- ifelse(grepl(">=23", cls$grp), "\u226523", "\u226525")
+f3 <- reshape(cls[, c("outcome", "pop", "cut", "metric", "est")],
+              idvar = c("outcome", "pop", "cut"), timevar = "metric",
+              direction = "wide")
+names(f3)[names(f3) == "est.Sensitivity"] <- "sens"
+names(f3)[names(f3) == "est.Flagged (%)"] <- "flagged"
+f3$outcome <- trimws(f3$outcome)
+stopifnot(nrow(f3) == 30)   # 5 outcomes x 3 populations x 2 cut-offs
 f3 <- prep(f3)
 f3w <- reshape(f3, idvar = c("outcome", "pop"), timevar = "cut",
                direction = "wide", v.names = c("flagged", "sens"))
-names(f3w) <- sub("≥", "", names(f3w))
+names(f3w) <- sub("\u2265", "", names(f3w))
 
 p3 <- ggplot(f3, aes(x = flagged, y = sens, colour = pop)) +
   geom_abline(slope = 1, intercept = 0, colour = "grey85", linewidth = 0.3) +
@@ -168,23 +175,35 @@ save_fig(p3, "Figure3", 7.5, 5.2)
 sg_levels <- c("Asian Indian", "Filipino", "Other Asian", "Korean",
                "Vietnamese", "Japanese", "Chinese", "All Asian")
 
+## Subgroup results (05_adjusted_and_subgroups.sas, Part 4). Share flagged is
+## taken from the hypertensive-disorder rows (records with a valid HTN value),
+## as are the non-Asian reference lines.
+sgr <- read.csv(file.path(out_dir, "asian_subgroups.csv"))
+names(sgr) <- tolower(names(sgr))
+sgr$grp <- trimws(sgr$grp); sgr$outcome <- trimws(sgr$outcome)
+sgr$grp[sgr$grp == "Asian all"] <- "All Asian"
+pick <- function(o, v) {
+  d <- subset(sgr, outcome == o & grp %in% sg_levels)
+  d[match(sg_levels, d$grp), v]
+}
 sg <- data.frame(
   group   = rep(sg_levels, times = 3),
   measure = rep(c("Records flagged (%)", "Sensitivity, gestational diabetes (%)",
                   "Sensitivity, hypertensive disorder (%)"), each = 8),
-  v23 = c(63.78, 62.53, 62.50, 40.95, 37.12, 35.44, 33.16, 52.83,
-          76.50, 75.56, 77.61, 58.11, 48.02, 49.61, 43.66, 66.97,
-          75.24, 78.36, 78.15, 63.32, 60.93, 63.22, 56.45, 72.33),
-  v25 = c(43.57, 43.79, 44.75, 24.08, 21.23, 20.48, 17.66, 34.94,
-          57.23, 58.74, 61.52, 41.05, 30.55, 34.96, 25.86, 49.23,
-          58.08, 62.45, 63.83, 46.04, 42.66, 46.99, 37.57, 55.77)
+  v23 = c(pick("htn_disorder", "flag23"), pick("gdm", "sens23"),
+          pick("htn_disorder", "sens23")),
+  v25 = c(pick("htn_disorder", "flag25"), pick("gdm", "sens25"),
+          pick("htn_disorder", "sens25"))
 )
+stopifnot(!anyNA(sg$v23), !anyNA(sg$v25))
 sg$group <- factor(sg$group, levels = rev(sg_levels))
-ref25 <- data.frame(measure = unique(sg$measure),
-                    ref = c(57.52, 78.21, 73.88))   # non-Asian at >=25
+non <- function(o, v) subset(sgr, outcome == o & grp == "NonAsian")[[v]]
+ref25 <- data.frame(measure = unique(sg$measure),   # non-Asian at >=25
+                    ref = c(non("htn_disorder", "flag25"), non("gdm", "sens25"),
+                            non("htn_disorder", "sens25")))
 
-sgl <- rbind(data.frame(sg[, 1:2], cut = "≥23", value = sg$v23),
-             data.frame(sg[, 1:2], cut = "≥25", value = sg$v25))
+sgl <- rbind(data.frame(sg[, 1:2], cut = "\u226523", value = sg$v23),
+             data.frame(sg[, 1:2], cut = "\u226525", value = sg$v25))
 
 pe <- ggplot(sgl, aes(x = value, y = group)) +
   geom_vline(data = ref25, aes(xintercept = ref), colour = pop_col["Non-Asian"],
@@ -195,7 +214,7 @@ pe <- ggplot(sgl, aes(x = value, y = group)) +
   facet_wrap(~ measure, ncol = 3, scales = "free_x") +
   scale_shape_manual(values = c(16, 21), name = "BMI cut-off") +
   labs(x = NULL, y = NULL,
-       caption = "Dashed line: non-Asian mothers at BMI ≥25.") +
+       caption = "Dashed line: non-Asian mothers at BMI \u226525.") +
   base_theme +
   theme(plot.caption = element_text(hjust = 0, size = 8))
 

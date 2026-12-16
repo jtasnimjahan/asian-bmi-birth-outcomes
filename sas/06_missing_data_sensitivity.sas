@@ -18,10 +18,16 @@
 
 options nocenter ls=200 ps=max;
 
-/* Set this path before running: folder for SAS datasets (from 01) */
-libname ana "/path/to/your/data";
-%let outdir = /path/to/your/output;   /* folder for CSV exports */
+/* Paths: set once in 00_run_all.sas, or replace the placeholders below to
+   run this script on its own */
+%if not %symexist(datadir) %then %do; %let datadir = /path/to/your/data;   %end;
+%if not %symexist(outdir)  %then %do; %let outdir  = /path/to/your/output; %end;
+libname ana "&datadir";               /* SAS datasets (from 01)              */
 libname fig "&outdir";
+
+/* keep the full log for this run */
+proc printto log="&outdir/06_missing_data_sensitivity.log" new; run;
+%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
 
 %let outs6 = gdm htn_disorder primary_cs ptb sga lga;
 
@@ -379,3 +385,10 @@ data marm; set marm; pct_not_reported = 100*pct_not_reported; run;
 title "Part B. Marital status not reported (%) by population and year";
 proc print data=marm noobs; format records comma12. pct_not_reported 6.2; run;
 title;
+
+/* exports */
+proc export data=covm outfile="&outdir/covariate_missingness.csv" dbms=csv replace; run;
+proc export data=marm outfile="&outdir/marital_not_reported_by_year.csv" dbms=csv replace; run;
+
+%put NOTE: Run finished &sysdate9 &systime;
+proc printto; run;

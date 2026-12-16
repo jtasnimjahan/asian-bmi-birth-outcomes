@@ -16,8 +16,15 @@
 
 options nocenter ls=200 ps=max;
 
-/* Set this path before running: folder for SAS datasets (from 01) */
-libname ana "/path/to/your/data";
+/* Paths: set once in 00_run_all.sas, or replace the placeholders below to
+   run this script on its own */
+%if not %symexist(datadir) %then %do; %let datadir = /path/to/your/data;   %end;
+%if not %symexist(outdir)  %then %do; %let outdir  = /path/to/your/output; %end;
+libname ana "&datadir";               /* SAS datasets (from 01)              */
+
+/* keep the full log for this run */
+proc printto log="&outdir/04_classification_auc.log" new; run;
+%put NOTE: Run started &sysdate9 &systime, SAS &sysvlong;
 %let outs  = gdm htn_disorder primary_cs ptb lga;
 %let nboot = 2000;
 
@@ -284,3 +291,11 @@ proc print data=aucs noobs;
   format auc lo hi 7.3;
 run;
 title;
+
+/* exports for Table 4, Figure 3 and the AUC table */
+proc export data=cells outfile="&outdir/classification_cells.csv" dbms=csv replace; run;
+proc export data=cls outfile="&outdir/classification.csv" dbms=csv replace; run;
+proc export data=aucs outfile="&outdir/auc.csv" dbms=csv replace; run;
+
+%put NOTE: Run finished &sysdate9 &systime;
+proc printto; run;
