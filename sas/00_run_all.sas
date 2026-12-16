@@ -18,6 +18,11 @@
 %let outdir  = /path/to/your/output;    /* logs and CSV outputs                */
 %let codedir = /path/to/repo/sas;       /* this folder                         */
 
+/* Create the output folder if it does not exist yet */
+options dlcreatedir;
+libname _mkout "&outdir";
+libname _mkout clear;
+
 %include "&codedir/01_build_analytic_file.sas";
 %include "&codedir/02_risks_by_bmi.sas";
 %include "&codedir/03_risk_matched_bmi.sas";
