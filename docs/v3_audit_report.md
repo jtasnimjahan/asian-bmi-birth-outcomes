@@ -2,7 +2,7 @@
 
 Date: 19 December 2026. Scope: every v3.0 SAS log and output, the v2.1 vs v3.0 comparison of every estimate, outcome definitions and denominators, the robustness and validation analyses, figure-to-table consistency, and the manuscript's reference list. Nothing has been merged or released.
 
-*Revised 19 December 2026 after independent review: corrected row counts, largest changes, the HTN sensitivity explanation, adjusted vs unadjusted concordance, and two overstatements.*
+*Revised 19 December 2026 after independent review: corrected row counts, largest changes, the HTN sensitivity explanation, adjusted vs unadjusted concordance, two overstatements, and the description of how eclampsia non-reporting enters the primary outcome.*
 
 ## 1. Verdict
 
@@ -147,7 +147,7 @@ Against non-Asian BMI 25–29.9 the RR is 0.58 to 0.60 in all five versions.
 1. **PTB matching is specification-sensitive against White mothers:** 18.5 to 22.7 kg/m² across knots, because the U-shaped curve flattens near its minimum. PTB vs non-Asian is moderately stable (24.6 to 25.8). PTB matches should be described as imprecise, and no cut-off should rest on them.
 2. **The LGA match at non-Asian BMI 30 (36.3) is near the top of the supported range (38.4),** where Asian data are sparse, and it ranges from 36.2 to 37.6 across knots. Report it, but don't interpret it clinically.
 3. **Secular trends:** absolute risks, PPV and the share flagged are period-specific (GDM and HTN rose in 2022–2023). Relative comparisons and discrimination are stable.
-4. **Eclampsia non-reporting:** SC and TN in 2016–2019, and SC in 2020–2021; 663,991 resident records in all. It differs by population (Asian 0.8%, non-Asian 2.2%). Results restricted to reporting areas are unchanged, and non-reporting is never treated as confirmed absence.
+4. **Eclampsia non-reporting:** SC and TN in 2016–2019, and SC in 2020–2021; 663,991 resident records in all. It differs by population (Asian 0.8%, non-Asian 2.2%). In those areas RF_EHYPE is coded N without being confirmed absence. In the primary analysis, as in all published natality tabulations, a record with gestational hypertension and eclampsia both coded N counts as a non-case whatever the eclampsia flag, so in non-reporting areas eclampsia not coded as gestational hypertension or preeclampsia would be missed and the composite outcome could be underestimated. Restricting to reporting areas (script 08, version C) gave the same results (RR 0.78 at the same BMI and 0.58 vs BMI 25–<30, as in the primary analysis).
 5. **Superimposed preeclampsia** cannot be identified, so mothers with chronic hypertension are excluded rather than studied.
 6. **Aris reference calibration:** in 2017, the reference's own year, about 10.5 to 11.8% of term births in our analytic sample fall below the 10th percentile and 10.5 to 11% above the 90th, rather than exactly 10%. This shifts absolute SGA and LGA prevalence. Its effect on between-group comparisons was not assessed: it would be unimportant only if the departure were similar in Asian and non-Asian births, and we did not test that.
 7. **Birth certificate ascertainment:** GDM and HTN are under-reported, BMI is self-reported, and GDM screening and diagnosis timing are not recorded.
@@ -173,6 +173,7 @@ None of these calls for new analyses. Each is a matter of transparent reporting,
 - Every count: v2.1 figures (e.g. 28,024,153; Asian 1,758,116) must be replaced by v3.0 (27,962,128; Asian 1,756,026).
 - Add the residence restriction to the Methods, Figure 1 and the abstract. Describe the sample as birth records.
 - **The eclampsia statement is incorrect.** The draft says it was missing for SC and TN in 2016 and SC in 2021. The v3 flag audit shows SC and TN in 2016–2019 and SC in 2020–2021.
+- Limitations: state that in eclampsia non-reporting areas the composite hypertensive outcome treats eclampsia coded N as absent and could be underestimated there, and that restricting to reporting areas gave consistent results.
 - HTN definition: change to "new-onset, among births to mothers without chronic hypertension". Replace "with eclampsia excluded" by the reporting-area analysis (C) and the gestational-hypertension-only analysis (D).
 - Report the primary cesarean robustness (18.85 to 19.40) and the PTB and LGA cautions above.
 - References: the STROBE reference (von Elm 2007) has 7 authors but lists 6 without "et al.". The NCHS reference still reads "Accessed [date]".

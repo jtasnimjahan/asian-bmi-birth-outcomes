@@ -7,10 +7,13 @@
 ***           study, 2016-2023 (NVSS natality public-use files)
 ***
 *** Purpose : Sensitivity analysis for hypertensive disorders. Eclampsia was
-***           not reported by all states before 2022 (2016: SC and TN missing;
-***           2021: SC missing; all states from 2022, per NVSS User Guides);
-***           in non-reporting areas RF_EHYPE is coded N, so N there is not
-***           confirmed absence.
+***           not reported for residents of all states before 2022: per the
+***           F_RF_ECLAMP flag audit in 01, South Carolina and Tennessee in
+***           2016-2019 and South Carolina in 2020-2021 (663,991 US-resident
+***           records); all states from 2022. In non-reporting areas RF_EHYPE
+***           is coded N, so N there is not confirmed absence. The primary
+***           outcome (A) treats it as absent; version C restricts to
+***           reporting areas.
 ***           Primary definition (v3.0): new-onset hypertensive disorders
 ***           (gestational hypertension incl. preeclampsia, or eclampsia) among
 ***           mothers without chronic hypertension. Versions:

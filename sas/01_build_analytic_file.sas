@@ -283,7 +283,10 @@ data ana.analytic_pooled;
   chronic_htn = (upcase(rf_phype) = 'Y');
 
   /* eclampsia reported by the jurisdiction (flag 1); in non-reporting areas
-     RF_EHYPE is coded N, which is not confirmed absence */
+     RF_EHYPE is coded N, which is not confirmed absence. The primary
+     outcome above treats N as absent whatever the flag (eclampsia not also
+     coded as gestational hypertension/preeclampsia would be missed there);
+     08 version C restricts to reporting areas (ecl_reporting = 1) */
   ecl_reporting = (f_rf_eclamp = 1);
 
   /* Gestational diabetes: eligibility requires confirmed absence of

@@ -10,7 +10,8 @@
 ***           falls in exactly one category, and the at-risk count must equal
 ***           the number of records with a non-missing outcome variable.
 ***           Also counts at-risk records in areas that did not report
-***           eclampsia (reported as not reported, never as confirmed absence).
+***           eclampsia (counted here as not reported; the primary outcome treats
+***           eclampsia coded N as absent, see 01 and 08 version C).
 *** Produces: outcome_denominators.csv, eclampsia_reporting.csv
 *** Software: SAS 9.4 (SAS/STAT)
 ******************************************************************************/
