@@ -28,7 +28,7 @@ proc printto log="&outdir/13_outcome_denominators.log" new; run;
 
 proc datasets lib=work kill nolist memtype=(data view); quit;
 
-data s13_long(keep=pop outcome status atrisk inconsist);
+data s13_long(keep=pop outcome status atrisk inconsist) / view=s13_long;   /* view: one pass, no large work file */
   set ana.analytic_sga(keep=asian raceeth rf_pdiab rf_phype rdmeth_rec
                             oegest_comb dbwt z_implaus
                             gdm htn_disorder primary_cs ptb sga lga);
@@ -80,10 +80,10 @@ data s13_long(keep=pop outcome status atrisk inconsist);
 run;
 
 proc sql noprint;
-  select sum(inconsist) into :n_incons trimmed from s13_long;
   create table s13_cnt as
-    select outcome, status, pop, count(*) as n
+    select outcome, status, pop, count(*) as n, sum(inconsist) as n_incons
     from s13_long group by outcome, status, pop;
+  select sum(n_incons) format=20. into :n_incons trimmed from s13_cnt;
   create table s13_tot as
     select outcome, pop, sum(n) as n_total from s13_cnt group by outcome, pop;
 quit;
@@ -91,7 +91,7 @@ quit;
 
 /* every outcome accounts for the full analytic sample */
 proc sql noprint;
-  select sum(n_total) into :n_sum6 trimmed from s13_tot where pop in ('Asian','NonAsian');
+  select sum(n_total) format=20. into :n_sum6 trimmed from s13_tot where pop in ('Asian','NonAsian');
 quit;
 %assert(&n_sum6 eq %sysevalf(6*27962128), the six outcomes each account for all 27962128 analytic records)
 
@@ -114,7 +114,7 @@ proc print data=s13_wide noobs; format Asian NonAsian White All comma12.; run;
 
 /* eclampsia reporting among records at risk of new-onset hypertensive
    disorder (non-reporting is not confirmed absence) */
-data s13_ecl;
+data s13_ecl / view=s13_ecl;
   set ana.analytic_sga(keep=asian raceeth year htn_disorder f_rf_eclamp
                        where=(htn_disorder ne .));
   length pop $8;
