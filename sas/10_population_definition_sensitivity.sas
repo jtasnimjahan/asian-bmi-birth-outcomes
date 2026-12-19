@@ -227,12 +227,12 @@ data allbirths / view=allbirths;
 run;
 
 /* 03 uses its own work file names; nothing of 10's may share them */
-proc datasets lib=work nolist; delete long / memtype=(data view); quit;
+proc datasets lib=work nolist memtype=(data view); delete long; quit;
 
 %let rmb_in = work.allbirths; %let rmb_comp = 1;            %let rmb_tag = _allbirths;
 %include "&codedir/03_risk_matched_bmi.sas";
 proc sql noprint; select count(*) into :n_rmb_all trimmed from rmb; quit;
-proc datasets lib=work nolist; delete rmb long / memtype=(data view); quit;   /* no stale results */
+proc datasets lib=work nolist memtype=(data view); delete rmb long; quit;   /* no stale results */
 %let rmb_in = ana.analytic_sga; %let rmb_comp = anyasian eq 0; %let rmb_tag = _noasiancomp;
 %include "&codedir/03_risk_matched_bmi.sas";
 proc sql noprint; select count(*) into :n_rmb_strict trimmed from rmb; quit;
