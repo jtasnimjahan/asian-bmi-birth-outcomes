@@ -2,6 +2,57 @@
 
 Changes since release `v1.0` (code for the November 2026 submission) that affect previously reported estimates. Values before and after are as printed by the SAS scripts.
 
+## v3.0 (December 2026; not yet released)
+
+Full rerun restricted to births to US residents, with revised outcome denominators, added robustness and validation analyses, and hard validation checks. All outputs were written to new folders; v1.0, v2.0 and v2.1 code, datasets and outputs are unchanged. Every v2.1 and v3.0 estimate is compared in `docs/v2.1_vs_v3.0_all_estimates.csv` (1,617 matched comparisons and 16 relabelled Table 1 rows), and the audit is in `docs/v3_audit_report.md`.
+
+### Population (`01`)
+
+- **Residence:** RESTATUS (position 104, identical in all eight User Guides) is now read. Births to foreign residents (RESTATUS 4; 68,505 records) are excluded first, as in NCHS residence-based tabulations. They are kept in `ana.foreign_sga` (62,025 after the same exclusions) for an all-births sensitivity analysis.
+- Counts, v2.1 to v3.0: analytic sample 28,024,153 to 27,962,128 birth records; Asian 1,758,116 to 1,756,026; non-Asian 26,266,037 to 26,206,102; White 14,486,078 to 14,480,665. Figure 1 has a new first exclusion box, and the sample is described as birth records throughout.
+
+### Outcome definitions (`01`, `05`, `06`)
+
+- **Hypertensive disorder:** now new-onset (gestational hypertension, preeclampsia or eclampsia) among births with chronic hypertension confirmed absent (RF_PHYPE = N). The v2.1 definition (all mothers) is kept as a sensitivity analysis (`08`, version E). Chronic hypertension is never coded together with gestational hypertension on the certificate, but some of these records have eclampsia recorded, so the exclusion removed mainly non-cases and a small number of eclampsia cases.
+  - Asian denominator 1,757,124 to 1,731,966; Asian risk 5.03% to 5.09%; non-Asian 8.23% to 8.42%.
+  - Asian BMI 23–<25 vs non-Asian: RR 0.779 to 0.777 at the same BMI; 0.588 to 0.583 vs BMI 25–<30.
+  - Specificity rose by up to 0.8 points, sensitivity changed by at most 0.017 points, and the largest risk-matched BMI change was 0.32 kg/m² (vs White mothers at BMI 30: 33.06 to 32.74).
+- **Gestational diabetes:** eligibility now requires prepregnancy diabetes confirmed absent (RF_PDIAB = N). Previously only RF_PDIAB = Y was excluded. Asian GDM denominator 1,737,282 to 1,735,204; risk unchanged at 13.92%.
+- **SGA/LGA:** birthweight implausible for gestation (|z| > 5 on the Aris reference; 16,866 records) set to missing. The unrestricted versions are kept (`sga_all`, `lga_all`) and analysed in `10`.
+- **Reporting flags** F_RF_PDIAB, F_RF_GDIAB, F_RF_PHYPER, F_RF_GHYPER and F_RF_ECLAMP (positions 319–323) are now read and audited. Among US residents only eclampsia has non-reporting areas: South Carolina and Tennessee 2016–2019, South Carolina 2020–2021 (663,991 records). This corrects the v2.1 statement (SC and TN in 2016, SC in 2021). Non-reporting is never treated as confirmed absence.
+
+### Effect on previously reported estimates
+
+Changes are small. Across the 1,617 matched comparisons, the largest are: relative risk 0.01; sensitivity 0.096 percentage points; AUC 0.007 (proportion); risk-matched BMI 0.32 kg/m². All 44 estimates whose 95% CIs do not overlap between versions involve the hypertensive outcome, and they reflect the new definition. The conclusions are unchanged.
+
+### New scripts
+
+- **`10_population_definition_sensitivity.sas`:** all births including foreign residents; a comparator excluding any Asian race (MRACE31); SGA/LGA without the |z| > 5 rule; risk-matched BMI rerun for the first two. Includes a check that its classification cells equal `04`.
+- **`11_spline_robustness.sas`:** risk-matched BMI with 3, 4, 5 and 6 knots, a 0.01 kg/m² grid and 10,000 joint draws (seed 20261218), reporting up to 4 intersections and their frequency across draws.
+- **`12_validation.sas`:** random (50/50, seed 20261219) and temporal (2016–2021 vs 2022–2023) splits. Knots, models and GDM matched cut-offs come from the development sample only. Reports AUC (DeLong), calibration slope and calibration-in-the-large, and calibration deciles.
+- **`13_outcome_denominators.sas`:** reporting only. Counts, for each outcome and population, of records at risk, not eligible, of unknown eligibility, with the outcome not reported or not classifiable, with internal consistency checks; and eclampsia reporting among records at risk.
+- **`_assert.sas`** (hard validation checks that stop the run) and **`_knots.sas`** (knots computed from the data).
+
+### Changes to existing scripts
+
+- **`08`:** versions are now A primary; B 2022–2023; C eclampsia-reporting areas; D gestational hypertension only; E v2.1 definition. Version C replaces "eclampsia excluded".
+- **`03`:** parametrized (input data, comparator condition, output tag) so `10` can rerun it. Knots come from the data via `_knots.sas`.
+- **`04`, `07`:** knots come from the data. They equal the values previously typed in (19.1, 22.7, 25.8, 30.2, 40.6), so v2.1 had no inconsistency.
+- **`07`:** Figure 1 reconciliation is now hard checks. The flow includes the residence step. Labels read "New-onset hypertensive disorder" and "Primary cesarean".
+- **`05`, `06`:** the analyses of missing BMI are restricted to US residents; outcome definitions follow `01`.
+- **`00_run_all.sas`:** runs 01–13 and creates the data and output folders.
+- **`r/figures.R`:**
+  - Figure 1: residence box, and group boxes reading "Births to Asian mothers" and "Births to all other mothers".
+  - Figure 2: a caption separating matches at comparator BMI 25 (shown) from BMI 30 (tables), and stating the supported range (17.3–38.4 kg/m²) within which matches were sought.
+- **Spelling:** "cesarean" throughout (AJOG style).
+
+### Code review fixes made before the final run
+
+- SAS/IML names are case-insensitive. Clashing names (a/A, d/D, g/G) in `12` were renamed.
+- DeLong unit tests use at least 2 cases and 2 non-cases per group and check the standard errors.
+- The full-sample rows of `12` are checks only and are not reported.
+- PROC DATASETS cleanup in `10` used invalid syntax. The error occurred after the results were written and affected no output; corrected.
+
 ## v2.1 (December 2026)
 
 Two sensitivity analyses added during manuscript revision. Neither changes any previously reported estimate; scripts 01–07 are unchanged.

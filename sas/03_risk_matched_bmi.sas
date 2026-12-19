@@ -33,7 +33,7 @@
 ***      least k intersections. The share of draws with no intersection
 ***      and with multiple intersections is reported.
 ***
-*** Outcomes: GDM, hypertensive disorder, primary caesarean, preterm birth,
+*** Outcomes: GDM, hypertensive disorder, primary cesarean, preterm birth,
 ***   LGA, and SGA as a complementary outcome. SGA risk falls as BMI rises
 ***   in both populations, so a higher BMI cut-off does not "capture" SGA
 ***   risk. It is retained because the same cut-off decision applies to

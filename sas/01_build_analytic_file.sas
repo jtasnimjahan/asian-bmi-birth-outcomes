@@ -7,7 +7,7 @@
 ***           study, 2016-2023 (NVSS natality public-use files)
 *** Purpose : Read the NVSS natality public-use files, 2016-2023, pool them
 ***           (ana.allyears), apply exclusions and derive the outcomes:
-***           GDM, hypertensive disorder, primary caesarean, preterm birth,
+***           GDM, hypertensive disorder, primary cesarean, preterm birth,
 ***           and SGA/LGA from the Aris et al. 2019 US birthweight
 ***           reference (sex-specific LMS, 22-42 weeks).
 *** Produces: ana.allyears, ana.analytic_pooled, ana.analytic_sga;
@@ -255,12 +255,12 @@ data ana.analytic_pooled;
   if dbwt in (.,9999) then lbw = .;
   else lbw = (dbwt < 2500);
 
-  /* Any caesarean */
+  /* Any cesarean */
   if      rdmeth_rec in (3,4) then cesarean = 1;
   else if rdmeth_rec in (1,2) then cesarean = 0;
   else cesarean = .;
 
-  /* Primary caesarean among women without a prior caesarean */
+  /* Primary caesarean among women without a prior cesarean */
   if rdmeth_rec in (1,3) then primary_cs = (rdmeth_rec = 3);
   else primary_cs = .;
 

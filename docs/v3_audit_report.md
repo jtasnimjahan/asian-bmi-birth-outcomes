@@ -2,9 +2,11 @@
 
 Date: 19 December 2026. Scope: every v3.0 SAS log and output, the v2.1 vs v3.0 comparison of every estimate, outcome definitions and denominators, the robustness and validation analyses, figure-to-table consistency, and the manuscript's reference list. Nothing has been merged or released.
 
+*Revised 19 December 2026 after independent review: corrected row counts, largest changes, the HTN sensitivity explanation, adjusted vs unadjusted concordance, and two overstatements.*
+
 ## 1. Verdict
 
-The v3.0 results are sound, and they support the same conclusions as v2.1. The resident-only restriction removed 68,505 records (0.23%) and changed no estimate meaningfully. The only changes larger than rounding come from the new hypertension definition, which excludes chronic hypertension from the denominator. Even these change no relative risk, sensitivity or AUC by more than 0.01, and no risk-matched BMI by more than 0.15 kg/m². No finding requires a change to the study design or its interpretation.
+The v3.0 results are sound, and they support the same conclusions as v2.1. The resident-only restriction removed 68,505 records (0.23%) and changed no estimate meaningfully. The only changes larger than rounding come from the new hypertension definition, which excludes chronic hypertension from the denominator. Across all matched comparisons, the largest changes are: relative risk 0.01; sensitivity 0.096 percentage points (Japanese mothers, LGA, BMI ≥25); AUC 0.007 (a proportion, on the 0 to 1 scale); risk-matched BMI 0.32 kg/m² (HTN vs White mothers at BMI 30, 33.06 to 32.74). Sensitivities, specificities, PPVs and shares flagged are reported in percent; AUC is a proportion. No finding requires a change to the study design or its interpretation.
 
 ## 2. What was verified
 
@@ -23,9 +25,9 @@ The v3.0 results are sound, and they support the same conclusions as v2.1. The r
 - Preterm birth: obstetric estimate <37 weeks.
 - SGA and LGA: Aris 2017 US reference, sex-specific LMS for 22–42 weeks (all 42 rows match the published tables); |z|>5 set to missing.
 
-A useful internal check: the HTN sensitivity for every group is identical in v2.1 and v3.0. Mothers with chronic hypertension are never coded with gestational hypertension, so removing them removes only non-cases. Sensitivity therefore cannot change, and only specificity, PPV and the share flagged move.
+The HTN definition change works mainly through the non-cases. Mothers with chronic hypertension are never coded with gestational hypertension or preeclampsia, but some have eclampsia recorded (4,681 records in the v3 audit), and under the v2.1 definition these counted as cases. Excluding chronic hypertension therefore removed many non-cases and a small number of eclampsia cases. Residence excluded a few more of both. Asian HTN cases fell from 88,355 (v2.1) to 88,145 (v3.0) and non-Asian from 2,159,378 to 2,152,248. Sensitivity changed by at most 0.017 percentage points, while specificity, PPV and the share flagged moved by up to 0.8 points.
 
-**Denominators.** Table 1 at-risk counts agree with the classification cell totals. The new script 13 writes the separate counts of ineligible records, records of unknown eligibility, records with the outcome not reported and records that cannot be classified. It also checks that every record falls in exactly one category, and that the at-risk count equals the number of records with a non-missing outcome. **It has not been run yet (STEP3, below).**
+**Denominators.** Table 1 at-risk counts agree with the classification cell totals. The new script 13 writes the separate counts of ineligible records, records of unknown eligibility, records with the outcome not reported and records that cannot be classified. It also checks that every record falls in exactly one category, and that the at-risk count equals the number of records with a non-missing outcome. **It has not been run yet (STEP3, below).** After it runs, its at-risk counts will be checked against the Table 1 denominators, and its eligibility categories against the counts already established in the 01 checks (656,567 with chronic hypertension; 16,866 with |z|>5).
 
 **Figure-to-table consistency.**
 - Figure 1 counts are drawn from fig1_flow.csv and asserted in both SAS and R.
@@ -36,7 +38,7 @@ A useful internal check: the HTN sensitivity for every group is identical in v2.
 
 ## 3. v2.1 vs v3.0: every estimate
 
-All 1,633 comparable estimates are in `v2.1_vs_v3.0_all_estimates.csv` (v2.1 value and CI, v3.0 value and CI, difference, CI overlap). Rows present in only one version are 16 Table 1 rows whose labels changed ("caesarean" to "cesarean"; "Hypertensive disorder" to "New-onset hypertensive disorder").
+`v2.1_vs_v3.0_all_estimates.csv` has 1,633 rows: 1,617 matched v2.1 vs v3.0 comparisons (v2.1 value and CI, v3.0 value and CI, difference, CI overlap) and 16 unmatched rows. The unmatched rows are 8 Table 1 rows per version whose labels changed ("caesarean" to "cesarean"; "Hypertensive disorder" to "New-onset hypertensive disorder"), so their values appear in the file without a partner.
 
 The 95% CIs of v2.1 and v3.0 fail to overlap for 44 estimates. All 44 involve the hypertensive outcome, and the cause is the new definition, not residence:
 - HTN risk by BMI category rises by 0.03–0.77 percentage points, because chronic hypertension (non-cases) is removed from the denominator. For example, non-Asian at BMI ≥30 goes from 12.94% to 13.62%.
@@ -147,13 +149,24 @@ Against non-Asian BMI 25–29.9 the RR is 0.58 to 0.60 in all five versions.
 3. **Secular trends:** absolute risks, PPV and the share flagged are period-specific (GDM and HTN rose in 2022–2023). Relative comparisons and discrimination are stable.
 4. **Eclampsia non-reporting:** SC and TN in 2016–2019, and SC in 2020–2021; 663,991 resident records in all. It differs by population (Asian 0.8%, non-Asian 2.2%). Results restricted to reporting areas are unchanged, and non-reporting is never treated as confirmed absence.
 5. **Superimposed preeclampsia** cannot be identified, so mothers with chronic hypertension are excluded rather than studied.
-6. **Aris reference calibration:** in its own reference year, about 10.5 to 11.8% of term births fall below the 10th percentile and 10.5 to 11% above the 90th, rather than exactly 10%. Between-group comparisons are unaffected.
+6. **Aris reference calibration:** in 2017, the reference's own year, about 10.5 to 11.8% of term births in our analytic sample fall below the 10th percentile and 10.5 to 11% above the 90th, rather than exactly 10%. This shifts absolute SGA and LGA prevalence. Its effect on between-group comparisons was not assessed: it would be unimportant only if the departure were similar in Asian and non-Asian births, and we did not test that.
 7. **Birth certificate ascertainment:** GDM and HTN are under-reported, BMI is self-reported, and GDM screening and diagnosis timing are not recorded.
-8. **Records are births, not mothers:** repeated births to the same mother cannot be linked, so the CIs treat births as independent and are slightly too narrow.
+8. **Records are births, not mothers:** repeated births to the same mother cannot be linked in the public-use files, so the CIs treat births as independent. The resulting underestimation of the CIs cannot be quantified from these data.
 9. **BMI alone is a weak classifier:** AUC is 0.55 to 0.67 for every outcome and population. The paper should frame BMI cut-offs as one input to risk assessment, not as a screening test.
-10. **The primary analyses are unadjusted by design.** Adjusted results agree with the unadjusted ones, and no adjusted RR changed by more than 0.006 from v2.1.
+10. **The primary analyses are unadjusted by design, and adjustment changes some conclusions.** Adjusted RRs moved by at most 0.006 from v2.1, but adjusted and unadjusted results differ within v3.0 (Asian vs non-Asian, at BMI 23–24.9 / against BMI 25–29.9):
 
-None of these calls for new analyses. Each is a matter of transparent reporting.
+    | Outcome | Unadjusted RR | Adjusted RR | Agreement |
+    |---|---|---|---|
+    | GDM | 3.20 / 2.13 | 2.41 / 1.66 | Same direction, attenuated |
+    | HTN (new-onset) | 0.78 / 0.58 | 0.91 / 0.68 | Same direction, attenuated |
+    | SGA | 1.41 / 1.56 | 1.66 / 1.85 | Same direction, stronger |
+    | LGA | 0.62 / 0.51 | 0.58 / 0.47 | Same direction |
+    | Primary cesarean | 1.29 / 1.13 | 1.07 / 0.93 | Attenuated at the same BMI; reverses against 25–29.9 |
+    | Preterm birth | 0.98 / 0.91 | 1.20 / 1.14 | Reverses: lower or similar risk unadjusted, higher after adjustment |
+
+    For primary cesarean and preterm birth the unadjusted comparisons are not robust to confounding by maternal age, parity and the other covariates. They describe how BMI performs as a stand-alone marker, not an etiologic difference, and neither outcome should be cited for or against a cut-off of 23. The manuscript already reports the preterm reversal and the same-BMI cesarean attenuation, but not the cesarean reversal against BMI 25–29.9. Without marital status the pattern is the same (cesarean 1.04 / 0.91; preterm 1.17 / 1.11).
+
+None of these calls for new analyses. Each is a matter of transparent reporting, and item 10 also bears on interpretation.
 
 ## 7. Manuscript items to correct at the revision stage (not yet applied)
 
