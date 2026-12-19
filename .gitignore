@@ -6,6 +6,7 @@
 *.zip
 *.txt
 *.csv
+!docs/v2.1_vs_v3.0_all_estimates.csv
 *.rtf
 *.log
 *.lst

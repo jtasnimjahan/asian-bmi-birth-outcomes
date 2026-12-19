@@ -456,7 +456,7 @@ proc means data=ana.analytic_sga(where=(z_implaus = 1)) n mean min p50 max maxde
   var oegest_comb dbwt bw_z;
 run;
 
-title "Checks: outcomes (GDM about 7-9%, SGA about 10.7%, LGA about 9-10%)";
+title "Checks: outcome frequencies";
 proc freq data=ana.analytic_sga;
   tables gdm primary_cs htn_disorder htn_any ptb sga lga sga_all lga_all / missing;
 run;

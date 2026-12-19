@@ -83,7 +83,7 @@ proc sql;
   order by outcome, pop;
 quit;
 
-title "Check: cells (Asian GDM a2 should be 42,895; a2+d2 = 311,612)";
+title "Check: Asian GDM cases and total records at BMI 23-<25";
 proc print data=cells noobs; format a1--d3 comma12.; run;
 title;
 
