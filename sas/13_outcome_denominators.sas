@@ -33,7 +33,7 @@ data s13_long(keep=pop outcome status atrisk inconsist) / view=s13_long;   /* vi
   set ana.analytic_sga(keep=asian raceeth rf_pdiab rf_phype rdmeth_rec
                             oegest_comb dbwt z_implaus
                             gdm htn_disorder primary_cs ptb sga lga);
-  length pop $8 outcome $12 status $60;
+  length pop $8 outcome $12 status $80;
   array o{6} gdm htn_disorder primary_cs ptb sga lga;
   array nm{6} $12 _temporary_ ('gdm' 'htn_disorder' 'primary_cs' 'ptb' 'sga' 'lga');
 

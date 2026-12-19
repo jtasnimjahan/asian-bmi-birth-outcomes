@@ -27,7 +27,7 @@ The v3.0 results are sound, and they support the same conclusions as v2.1. The r
 
 The HTN definition change works mainly through the non-cases. Mothers with chronic hypertension are never coded with gestational hypertension or preeclampsia, but some have eclampsia recorded (4,681 records in the v3 audit), and under the v2.1 definition these counted as cases. Excluding chronic hypertension therefore removed many non-cases and a small number of eclampsia cases. Residence excluded a few more of both. Asian HTN cases fell from 88,355 (v2.1) to 88,145 (v3.0) and non-Asian from 2,159,378 to 2,152,248. Sensitivity changed by at most 0.017 percentage points, while specificity, PPV and the share flagged moved by up to 0.8 points.
 
-**Denominators.** Table 1 at-risk counts agree with the classification cell totals. The new script 13 writes the separate counts of ineligible records, records of unknown eligibility, records with the outcome not reported and records that cannot be classified. It also checks that every record falls in exactly one category, and that the at-risk count equals the number of records with a non-missing outcome. **It has not been run yet (STEP3, below).** After it runs, its at-risk counts will be checked against the Table 1 denominators, and its eligibility categories against the counts already established in the 01 checks (656,567 with chronic hypertension; 16,866 with |z|>5).
+**Denominators.** Table 1 at-risk counts agree with the classification cell totals. The new script 13 writes the separate counts of ineligible records, records of unknown eligibility, records with the outcome not reported and records that cannot be classified. It also checks that every record falls in exactly one category, and that the at-risk count equals the number of records with a non-missing outcome. **STEP3 result (19 December 2026):** both internal checks passed (0 disagreements; all 27,962,128 records accounted for under every outcome). For every outcome the at-risk counts equal the Table 1 denominators for Asian, non-Asian and White births (e.g. GDM Asian 241,563 + 1,493,641 = 1,735,204; HTN Asian 88,145 + 1,643,821 = 1,731,966). The eligibility categories match the 01 checks: chronic hypertension 656,567; |z|>5 16,866. HTN cases (Asian 88,145; non-Asian 2,152,248) equal the classification cell totals. Births with prepregnancy diabetes and chronic hypertension both not reported number 24,477 (Asian 992), the same records for both outcomes. Among records at risk of the hypertensive outcome, eclampsia was not reported for 0.5–1.3% of Asian and 1.6–3.9% of non-Asian records a year in 2016–2021, and 0% from 2022.
 
 **Figure-to-table consistency.**
 - Figure 1 counts are drawn from fig1_flow.csv and asserted in both SAS and R.
@@ -180,7 +180,7 @@ None of these calls for new analyses. Each is a matter of transparent reporting,
 
 ## 8. Still to do before approval
 
-1. Run STEP3 (script 13: outcome denominators) and the updated figures.R. Check outcome_denominators.csv and eclampsia_reporting.csv.
+1. ~~Run STEP3 and the updated figures.R~~ Done 19 December 2026; denominators reconcile (section 2).
 2. Final from-scratch reproducibility run with 00_run_all.sas (01 to 13).
 3. Update README, CHANGELOG (v3.0 entry) and docs/nvss_coding_verification.md.
 4. After your approval: manuscript revision, merge, and the v3.0 release.

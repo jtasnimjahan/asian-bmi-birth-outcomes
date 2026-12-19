@@ -135,10 +135,11 @@ p1 <- ggplot() +
                arrow = arrow(length = unit(0.07, "in"), type = "closed")) +
   annotate("text", x = 0.4, y = 0.6, hjust = 0, size = 2.6, colour = "#333333",
            lineheight = 1.05,
-           label = paste("Outcome-specific denominators exclude records with the outcome",
-                         "unknown; GDM excludes pre-existing diabetes; hypertensive disorders",
-                         "exclude chronic hypertension; primary cesarean excludes prior",
-                         "cesarean; SGA/LGA exclude implausible birthweight for gestation.",
+           label = paste("Each outcome has its own denominator, excluding records with the",
+                         "outcome not reported and: GDM, pre-existing diabetes (present or",
+                         "not reported); hypertensive disorders, chronic hypertension (present",
+                         "or not reported); primary cesarean, prior or unknown cesarean;",
+                         "SGA/LGA, gestation outside 22-42 weeks or implausible birthweight.",
                          sep = "\n")) +
   coord_fixed(xlim = c(0, 8.6), ylim = c(0, 7.4), expand = FALSE) +
   theme_void() +
