@@ -18,7 +18,8 @@
 %let outdir  = /path/to/your/output;    /* logs and CSV outputs                */
 %let codedir = /path/to/repo/sas;       /* this folder                         */
 
-/* Create the data and output folders if they do not exist yet */
+/* Create the data and output folders if they do not exist yet
+   (dlcreatedir makes one level only: their parent folder must exist) */
 options dlcreatedir;
 libname _mkdat "&datadir";
 libname _mkdat clear;
