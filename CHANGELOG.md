@@ -9,7 +9,7 @@ Documentation and code-comment corrections to v3.0. No analysis code, statistica
 - `docs/v2.1_vs_v3.0_all_estimates.csv` is now in the repository (exception added to `.gitignore`).
 - Check headings in `01`, `04` and `09` no longer quote expected values from v2.1; the printed output shows the values.
 - `docs/v3_audit_report.md` rewritten as a formal audit record with the release status; unsupported statements removed from this changelog and the documentation; eclampsia non-reporting among non-Asian records at risk corrected to 2.3%.
-- Supplementary tables renumbered by order of first citation in the manuscript (eTables 1–14, eFigure 1). The CSV-to-table map in `README.md`, the eFigure legend in `docs/figure_legends.md` and comments in `r/figures.R` use the new numbers. Old to new: 1→1, 2→3, 3→5, 4→6, 5→10, 6→11, 7→14, 8→9, 9→2, 10→12, 11→8, 12→13, 13→4, 14→7.
+- Supplementary tables consolidated from 14 to 8 (with panels) and numbered by order of first citation in the manuscript; eFigure 1 unchanged. The CSV-to-table map in `README.md`, the eFigure legend in `docs/figure_legends.md` and comments in `r/figures.R` use the new numbers. Previous to new: 1→1; 9→2A, 6→2B–C; 2→3A, 3→3B; 13→4A, 14→4B–C; 4→5A, 11→5B; 8→6; 5→7; 12→8A–C, 10→8D, 7→8E.
 
 ## v3.0 (December 2026)
 

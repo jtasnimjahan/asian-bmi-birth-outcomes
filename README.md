@@ -49,21 +49,21 @@ Scripts 02–13 read `ana.analytic_sga` (US residents), which `01` creates; `10`
 
 | CSV | Written by | Used for |
 |---|---|---|
-| `risks_by_bmi.csv`, `risk_contrasts.csv` | `02` | Table 2, eTables 3 and 5 |
-| `risk_matched_bmi.csv` | `03` | Table 2, Figure 2, eTable 5 |
-| `classification.csv`, `classification_cells.csv`, `auc.csv` | `04` | Table 3, Figure 3, eTable 6 |
-| `adjusted_risks*.csv`, `interaction_tests*.csv` | `05` | eTable 10 |
-| `missing_bmi_included_excluded.csv`, `missing_bmi_by_year.csv` | `05` | eTable 11 |
-| `asian_subgroups.csv` | `05` | eTable 9, eFigure 1 |
-| `alternative_asian_definition.csv` | `05` | eTable 14 |
-| `missing_bmi_scenarios.csv` | `06` | eTable 11 |
-| `covariate_missingness.csv`, `marital_not_reported_by_year.csv` | `06` | eTable 2 |
+| `risks_by_bmi.csv`, `risk_contrasts.csv` | `02` | Table 2, eTable 3 |
+| `risk_matched_bmi.csv` | `03` | Table 2, Figure 2, eTable 3B |
+| `classification.csv`, `classification_cells.csv`, `auc.csv` | `04` | Table 3, Figure 3, eTable 5A |
+| `adjusted_risks*.csv`, `interaction_tests*.csv` | `05` | eTable 7 |
+| `missing_bmi_included_excluded.csv`, `missing_bmi_by_year.csv` | `05` | eTable 2B |
+| `asian_subgroups.csv` | `05` | eTable 6, eFigure 1 |
+| `alternative_asian_definition.csv` | `05` | eTable 8E |
+| `missing_bmi_scenarios.csv` | `06` | eTable 2C |
+| `covariate_missingness.csv`, `marital_not_reported_by_year.csv` | `06` | eTable 2A |
 | `fig2_curves.csv`, `fig2_observed.csv`, `table1.csv`, `fig1_flow.csv` | `07` | Figures 1 and 2, Table 1 |
-| `htn_sensitivity_contrasts.csv`, `htn_sensitivity_classification.csv` | `08` | eTable 12 |
-| `gdm_cutoff_grid.csv`, `gdm_matched_cutoffs.csv` | `09` | eTable 8 |
-| `sens_contrasts.csv`, `sens_classification.csv`, `risk_matched_bmi_allbirths.csv`, `risk_matched_bmi_noasiancomp.csv` | `10` | eTable 13 |
-| `spline_robustness.csv`, `spline_stability.csv` | `11` | eTable 4 |
-| `validation_auc_calibration.csv`, `validation_calibration_deciles.csv`, `validation_gdm_cutoffs.csv`, `validation_fixed_cutoffs.csv` | `12` | eTable 7 |
+| `htn_sensitivity_contrasts.csv`, `htn_sensitivity_classification.csv` | `08` | eTable 8D |
+| `gdm_cutoff_grid.csv`, `gdm_matched_cutoffs.csv` | `09` | eTable 5B |
+| `sens_contrasts.csv`, `sens_classification.csv`, `risk_matched_bmi_allbirths.csv`, `risk_matched_bmi_noasiancomp.csv` | `10` | eTable 8A–C |
+| `spline_robustness.csv`, `spline_stability.csv` | `11` | eTable 4A |
+| `validation_auc_calibration.csv`, `validation_calibration_deciles.csv`, `validation_gdm_cutoffs.csv`, `validation_fixed_cutoffs.csv` | `12` | eTable 4B–C |
 | `outcome_denominators.csv`, `eclampsia_reporting.csv` | `13` | eTable 1 |
 
 Changes that affect previously reported estimates are listed in `CHANGELOG.md`. The v3.0 audit, including a comparison of every v2.1 and v3.0 estimate, is in `docs/v3_audit_report.md` and `docs/v2.1_vs_v3.0_all_estimates.csv`. Supplementary table and figure numbers follow the order of first citation in the manuscript (December 2026 draft).
