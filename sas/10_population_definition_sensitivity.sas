@@ -206,7 +206,7 @@ quit;
 title "Check: 2x2 counts here (data step) vs 04 (PROC SQL); absdiff must be 0 in every row";
 proc print data=cmp04 noobs; format tp04--tn comma12.; run;
 title;
-%assert(&n_cmp = 20 and &n_miss = 0 and &sum_diff = 0,
+%assert(&n_cmp eq 20 and &n_miss eq 0 and &sum_diff eq 0,
         classification counts agree exactly with 04 (20 rows; total absolute difference &sum_diff))
 
 proc export data=contr outfile="&outdir/sens_contrasts.csv"      dbms=csv replace; run;

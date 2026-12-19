@@ -129,9 +129,9 @@ proc sql noprint;
     into :n_all trimmed, :n_badres trimmed, :n_foreign trimmed
   from ana.allyears;
 quit;
-%assert(&n_badres = 0, RESTATUS has only codes 1-4 (unexpected codes: &n_badres))
-%assert(&n_all = 29950846, all birth records = 29950846 (found &n_all))
-%assert(&n_foreign = 68505, births to foreign residents = 68505 (found &n_foreign))
+%assert(&n_badres eq 0, RESTATUS has only codes 1-4 (unexpected codes: &n_badres))
+%assert(&n_all eq 29950846, all birth records is 29950846 (found &n_all))
+%assert(&n_foreign eq 68505, births to foreign residents is 68505 (found &n_foreign))
 
 data step0 foreign0;
   set ana.allyears;
@@ -183,11 +183,11 @@ proc sql noprint;
     into :n_ana trimmed, :n_asian trimmed, :n_nonasian trimmed from analytic_pooled;
   select count(*) into :n_forana  trimmed from foreign_pooled;
 quit;
-%assert(&n_res = 29882341, US-resident records = 29882341 (found &n_res))
-%assert(&n_ana = 27962128, resident analytic sample = 27962128 (found &n_ana))
-%assert(&n_asian = 1756026 and &n_nonasian = 26206102,
-        Asian = 1756026 and non-Asian = 26206102 (found &n_asian and &n_nonasian))
-%assert(&n_forana = 62025, foreign-resident records after the same exclusions = 62025 (found &n_forana))
+%assert(&n_res eq 29882341, US-resident records is 29882341 (found &n_res))
+%assert(&n_ana eq 27962128, resident analytic sample is 27962128 (found &n_ana))
+%assert(&n_asian eq 1756026 and &n_nonasian eq 26206102,
+        Asian is 1756026 and non-Asian is 26206102 (found &n_asian and &n_nonasian))
+%assert(&n_forana eq 62025, foreign-resident records after the same exclusions is 62025 (found &n_forana))
 %assert(&n_res - &n_single > 0 and &n_single - &n_bmi > 0 and &n_bmi - &n_ana > 0,
         every exclusion step removes records)
 

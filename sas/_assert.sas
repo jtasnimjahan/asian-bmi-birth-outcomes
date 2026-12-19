@@ -1,6 +1,8 @@
 /******************************************************************************
 *** _assert.sas : hard validation checks, included by the scripts that need it.
 *** %assert(cond, msg) evaluates a numeric condition (macro variables allowed).
+*** Write comparisons as eq, le, ge (never =, <= or >=) and use no commas in
+*** msg: inside a macro call SAS reads "name =" as a keyword parameter.
 *** If it is false, it writes "ERROR: VALIDATION FAILED: msg" and stops the
 *** whole submitted run (ABORT CANCEL), so no later script runs on bad data.
 *** Every check that passes writes "NOTE: VALIDATION PASSED: msg".

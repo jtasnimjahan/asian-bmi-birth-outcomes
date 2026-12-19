@@ -215,7 +215,7 @@ proc iml;
   close aucs;
 quit;
 
-%assert(&delong_ok = 1, DeLong module gives AUC 1 / 0.5 / 0 and SE 0 / 0.204 / 0 on the known examples)
+%assert(&delong_ok eq 1, DeLong module gives AUC 1 / 0.5 / 0 and SE 0 / 0.204 / 0 on the known examples)
 
 /* FULL fit must reproduce the AUCs of 04 */
 proc import datafile="&outdir/auc.csv" out=auc04 dbms=csv replace; guessingrows=max; run;
@@ -230,7 +230,7 @@ quit;
 title "Check: AUC refitted in all records here vs 04 (diff must be about 0)";
 proc print data=cmpauc noobs; format auc12 auc04 8.5 diff e10.; run;
 title;
-%assert(&n_auc = 10 and &miss_auc = 0 and &max_diff < 1e-6,
+%assert(&n_auc eq 10 and &miss_auc eq 0 and &max_diff < 1e-6,
         AUCs from the FULL refit equal those of 04 (max difference &max_diff))
 
 /* calibration slope and calibration-in-the-large, validation part only */
