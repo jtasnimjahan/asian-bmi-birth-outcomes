@@ -59,7 +59,7 @@ proc datasets lib=work kill nolist memtype=(data view); quit;
   1. One row per record, version and outcome (records with the outcome
      missing are not at risk and are dropped for that outcome)
 --------------------------------------------------------------------------*/
-data long / view=long;
+data s10_long / view=s10_long;
   set ana.analytic_sga(in=inres keep=asian anyasian bmi &outs sga_all lga_all)
       ana.foreign_sga (in=infor keep=asian anyasian bmi &outs sga_all lga_all);
   length version $32 pop $8 outcome $12 bmicat $8;
@@ -91,16 +91,16 @@ data long / view=long;
   keep version pop outcome bmicat y;
 run;
 
-proc means data=long noprint nway;
+proc means data=s10_long noprint nway;
   class version outcome pop bmicat;
   var y;
-  output out=cnt(drop=_type_ _freq_) n=n sum=events;
+  output out=s10_cnt(drop=_type_ _freq_) n=n sum=events;
 run;
 
 title "Check: records by version and population (outcome = gdm)";
 proc sql;
   select version, pop, sum(n) as n format=comma12.
-  from cnt where outcome = 'gdm' or (substr(version, 1, 1) = 'Z' and outcome = 'sga')
+  from s10_cnt where outcome = 'gdm' or (substr(version, 1, 1) = 'Z' and outcome = 'sga')
   group by version, pop;
 quit;
 title;
@@ -109,17 +109,17 @@ title;
   2. Asian 23-<25 vs comparator at 23-<25 and 25-<30
 --------------------------------------------------------------------------*/
 proc sql;
-  create table contr as
+  create table s10_contr as
   select a.version, a.outcome, b.bmicat as comp_bmi,
          a.events as x1, a.n as n1, b.events as x2, b.n as n2
-  from cnt(where=(pop='Asian' and bmicat='2 23-<25')) as a,
-       cnt(where=(pop='NonAsian' and bmicat in ('2 23-<25','3 25-<30'))) as b
+  from s10_cnt(where=(pop='Asian' and bmicat='2 23-<25')) as a,
+       s10_cnt(where=(pop='NonAsian' and bmicat in ('2 23-<25','3 25-<30'))) as b
   where a.version = b.version and a.outcome = b.outcome
   order by a.outcome, a.version, b.bmicat;
 quit;
 
-data contr;
-  set contr;
+data s10_contr;
+  set s10_contr;
   z = 1.959964;
   p1 = x1/n1; p2 = x2/n2;
   risk_asian = 100*p1; risk_comp = 100*p2;
@@ -133,7 +133,7 @@ data contr;
 run;
 
 title "Asian BMI 23-<25 vs comparator (risk %, RD in points, RR, Wald 95% CI)";
-proc print data=contr noobs;
+proc print data=s10_contr noobs;
   by outcome;
   var version comp_bmi n1 risk_asian n2 risk_comp rd rd_lo rd_hi rr rr_lo rr_hi;
   format risk_asian risk_comp rd rd_lo rd_hi rr rr_lo rr_hi 7.2 n1 n2 comma12.;
@@ -143,8 +143,8 @@ title;
 /*--------------------------------------------------------------------------
   3. Classification at cut-offs 23 and 25 (Wald CI for sensitivity)
 --------------------------------------------------------------------------*/
-data cls;
-  set cnt;
+data s10_cls;
+  set s10_cnt;
   length cutoff $4;
   do c = 23, 25;
     cutoff = cats('>=', c);
@@ -157,14 +157,14 @@ data cls;
   keep version outcome pop cutoff tp fp fn tn;
 run;
 
-proc means data=cls noprint nway;
+proc means data=s10_cls noprint nway;
   class version outcome pop cutoff;
   var tp fp fn tn;
-  output out=cls2(drop=_type_ _freq_) sum=;
+  output out=s10_cls2(drop=_type_ _freq_) sum=;
 run;
 
-data cls2;
-  set cls2;
+data s10_cls2;
+  set s10_cls2;
   z = 1.959964;
   sens = tp/(tp+fn);  spec = tn/(tn+fp);
   ppv  = tp/(tp+fp);  npv  = tn/(tn+fn);
@@ -176,10 +176,10 @@ data cls2;
   drop z i;
 run;
 
-proc sort data=cls2; by outcome version pop cutoff; run;
+proc sort data=s10_cls2; by outcome version pop cutoff; run;
 
 title "Classification performance (%) by version";
-proc print data=cls2 noobs;
+proc print data=s10_cls2 noobs;
   by outcome;
   var version pop cutoff sens sens_lo sens_hi spec ppv npv flagged;
   format sens sens_lo sens_hi spec ppv npv flagged 7.2;
@@ -190,33 +190,33 @@ title;
   4. Independent check against 04: exact agreement of the 2x2 counts
      (version P, five outcomes in 04, Asian and non-Asian)
 --------------------------------------------------------------------------*/
-proc import datafile="&outdir/classification_cells.csv" out=cells04 dbms=csv replace;
+proc import datafile="&outdir/classification_cells.csv" out=s10_cells04 dbms=csv replace;
   guessingrows=max;
 run;
-data exp04(keep=outcome pop cutoff tp04 fp04 fn04 tn04);
-  set cells04;
+data s10_exp04(keep=outcome pop cutoff tp04 fp04 fn04 tn04);
+  set s10_cells04;
   where pop in ('Asian','NonAsian');
   length cutoff $4;
   cutoff = '>=23'; tp04 = a2 + a3; fn04 = a1;      fp04 = d2 + d3; tn04 = d1;      output;
   cutoff = '>=25'; tp04 = a3;      fn04 = a1 + a2; fp04 = d3;      tn04 = d1 + d2; output;
 run;
 proc sql noprint;
-  create table cmp04 as
+  create table s10_cmp04 as
   select e.outcome, e.pop, e.cutoff, e.tp04, c.tp, e.fp04, c.fp, e.fn04, c.fn, e.tn04, c.tn,
          abs(e.tp04-c.tp) + abs(e.fp04-c.fp) + abs(e.fn04-c.fn) + abs(e.tn04-c.tn) as absdiff
-  from exp04 as e left join cls2(where=(version='P Primary')) as c
+  from s10_exp04 as e left join s10_cls2(where=(version='P Primary')) as c
        on e.outcome = c.outcome and e.pop = c.pop and e.cutoff = c.cutoff;
   select count(*), sum(absdiff), nmiss(absdiff) into :n_cmp trimmed, :sum_diff trimmed, :n_miss trimmed
-  from cmp04;
+  from s10_cmp04;
 quit;
 title "Check: 2x2 counts here (data step) vs 04 (PROC SQL); absdiff must be 0 in every row";
-proc print data=cmp04 noobs; format tp04--tn comma12.; run;
+proc print data=s10_cmp04 noobs; format tp04--tn comma12.; run;
 title;
 %assert(&n_cmp eq 20 and &n_miss eq 0 and &sum_diff eq 0,
         classification counts agree exactly with 04 (20 rows; total absolute difference &sum_diff))
 
-proc export data=contr outfile="&outdir/sens_contrasts.csv"      dbms=csv replace; run;
-proc export data=cls2  outfile="&outdir/sens_classification.csv" dbms=csv replace; run;
+proc export data=s10_contr outfile="&outdir/sens_contrasts.csv"      dbms=csv replace; run;
+proc export data=s10_cls2  outfile="&outdir/sens_classification.csv" dbms=csv replace; run;
 
 /*--------------------------------------------------------------------------
   5. Risk-matched BMI for versions R and S: 03 rerun unchanged on the
@@ -226,12 +226,20 @@ data allbirths / view=allbirths;
   set ana.analytic_sga ana.foreign_sga;
 run;
 
+/* 03 uses its own work file names; nothing of 10's may share them */
+proc datasets lib=work nolist; delete long / memtype=(data view); quit;
+
 %let rmb_in = work.allbirths; %let rmb_comp = 1;            %let rmb_tag = _allbirths;
 %include "&codedir/03_risk_matched_bmi.sas";
-%let rmb_in = ana.analytic_sga; %let rmb_comp = anyasian = 0; %let rmb_tag = _noasiancomp;
+proc sql noprint; select count(*) into :n_rmb_all trimmed from rmb; quit;
+proc datasets lib=work nolist; delete rmb long / memtype=(data view); quit;   /* no stale results */
+%let rmb_in = ana.analytic_sga; %let rmb_comp = anyasian eq 0; %let rmb_tag = _noasiancomp;
 %include "&codedir/03_risk_matched_bmi.sas";
+proc sql noprint; select count(*) into :n_rmb_strict trimmed from rmb; quit;
 %symdel rmb_in rmb_comp rmb_tag;
 
 proc printto log="&outdir/10_population_definition_sensitivity.log"; run;   /* append */
+%assert(&n_rmb_all ge 24 and &n_rmb_strict ge 24,
+        risk-matched BMI reruns produced results (all births &n_rmb_all and stricter comparator &n_rmb_strict rows; at least 24 expected))
 %put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;
