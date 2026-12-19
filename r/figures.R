@@ -133,14 +133,7 @@ p1 <- ggplot() +
   geom_segment(data = ar, aes(x = x, y = y, xend = xend, yend = yend),
                linewidth = 0.45,
                arrow = arrow(length = unit(0.07, "in"), type = "closed")) +
-  annotate("text", x = 0.4, y = 0.6, hjust = 0, size = 2.6, colour = "#333333",
-           lineheight = 1.05,
-           label = paste("Each outcome has its own denominator, excluding records with the",
-                         "outcome not reported and: GDM, pre-existing diabetes (present or",
-                         "not reported); hypertensive disorders, chronic hypertension (present",
-                         "or not reported); primary cesarean, prior or unknown cesarean;",
-                         "SGA/LGA, gestation outside 22-42 weeks or implausible birthweight.",
-                         sep = "\n")) +
+  ## explanatory notes (denominators) are in the figure legend, docs/figure_legends.md
   coord_fixed(xlim = c(0, 8.6), ylim = c(0, 7.4), expand = FALSE) +
   theme_void() +
   theme(plot.background = element_rect(colour = NA, fill = "white"))
@@ -241,15 +234,8 @@ p2 <- ggplot(cur, aes(x = bmi, y = risk, colour = pop, fill = pop)) +
   scale_linetype_manual(values = pop_lty, name = NULL) +
   scale_x_continuous(breaks = seq(15, 45, 5)) +
   labs(x = expression("Prepregnancy body mass index (kg/m"^2*")"),
-       y = "Unadjusted risk (%)",
-       caption = paste0(
-         "Open circle and dotted line: Asian BMI at which Asian risk equals the non-Asian risk at BMI 25\n",
-         "(comparator BMI 25 only; matches to the non-Asian risk at BMI 30 are reported in the tables).\n",
-         "Matches were sought only within the common supported BMI range (", sprintf("%.1f", min(rmb$supp_lo)), " to ",
-         sprintf("%.1f", max(rmb$supp_hi)), " kg/m\u00b2); 'throughout' refers to this range.\n",
-         "Curves are drawn within each group's 1st to 99th BMI percentile. Shading: pointwise 95% CI.")) +
-  base_theme +
-  theme(plot.caption = element_text(hjust = 0, size = 7.5, lineheight = 1.1))
+       y = "Unadjusted risk (%)") +
+  base_theme
 
 save_fig(p2, "Figure2", 7.5, 5.2)
 
@@ -292,11 +278,8 @@ p3 <- ggplot(f3, aes(x = flagged, y = sens, colour = pop)) +
   scale_shape_manual(values = c(16, 21), name = "BMI cut-off") +
   scale_linetype_manual(values = pop_lty, guide = "none") +
   coord_cartesian(xlim = c(30, 75), ylim = c(35, 90)) +
-  labs(x = "Records flagged (%)", y = "Sensitivity (%)",
-       caption = paste("Arrows run from the BMI \u226525 cut-off to \u226523 (White mothers dashed).",
-                       "Grey diagonal: sensitivity equal to the share flagged (no discrimination).")) +
-  base_theme +
-  theme(plot.caption = element_text(hjust = 0, size = 8))
+  labs(x = "Records flagged (%)", y = "Sensitivity (%)") +
+  base_theme
 
 save_fig(p3, "Figure3", 7.5, 5.2)
 
@@ -346,9 +329,7 @@ pe <- ggplot(sgl, aes(x = value, y = group)) +
              fill = "white", stroke = 0.7) +
   facet_wrap(~ measure, ncol = 3, scales = "free_x") +
   scale_shape_manual(values = c(16, 21), name = "BMI cut-off") +
-  labs(x = NULL, y = NULL,
-       caption = "Dashed line: non-Asian mothers at BMI \u226525.") +
-  base_theme +
-  theme(plot.caption = element_text(hjust = 0, size = 8))
+  labs(x = NULL, y = NULL) +
+  base_theme
 
 save_fig(pe, "eFigure_subgroups", 8, 3.6)

@@ -44,6 +44,7 @@ Changes are small. Across the 1,617 matched comparisons, the largest are: relati
 - **`r/figures.R`:**
   - Figure 1: residence box, and group boxes reading "Births to Asian mothers" and "Births to all other mothers".
   - Figure 2: a caption separating matches at comparator BMI 25 (shown) from BMI 30 (tables), and stating the supported range (17.3–38.4 kg/m²) within which matches were sought.
+- **Figure text:** explanatory notes and captions removed from all figure files (Figure 1 denominator note; Figure 2, Figure 3 and subgroup eFigure captions), as Elsevier asks for captions to be supplied separately. Their content is in the draft legends, `docs/figure_legends.md`.
 - **Spelling:** "cesarean" throughout (AJOG style).
 
 ### Code review fixes made before the final run
