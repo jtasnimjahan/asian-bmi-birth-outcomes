@@ -181,6 +181,6 @@ None of these calls for new analyses. Each is a matter of transparent reporting,
 ## 8. Still to do before approval
 
 1. ~~Run STEP3 and the updated figures.R~~ Done 19 December 2026; denominators reconcile (section 2).
-2. ~~Final from-scratch reproducibility run~~ Done 19 December 2026 (03:07–03:30): scripts 01 to 13 run from the raw NVSS files into a new folder. All 14 logs have 0 errors and 0 warnings, and all 19 validation checks passed. Of the 37 CSV outputs, 36 are byte-for-byte identical to the v3 run. The one difference is `outcome_denominators.csv`, where two status labels are no longer truncated ("(22-42 weeks)"); every count is identical.
+2. ~~Final from-scratch reproducibility run~~ Done 19 December 2026 (03:07–03:30): scripts 01 to 13 run from the raw NVSS files into a new folder. All 14 logs have 0 errors and 0 warnings, and all 19 validation checks passed. Of the 37 CSV outputs, 36 are byte-for-byte identical to the v3 run. The one difference is `outcome_denominators.csv`, where two status labels are no longer truncated ("(22-42 weeks)"); every count is identical. All 8 figure files (Figures 1–3 and the subgroup eFigure, PNG and TIFF) drawn from the two runs are byte-for-byte identical.
 3. ~~Update README, CHANGELOG (v3.0 entry) and docs/nvss_coding_verification.md~~ Done.
 4. After your approval: manuscript revision, merge, and the v3.0 release.
