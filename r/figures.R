@@ -105,11 +105,11 @@ bx$text <- c(
   paste0("Excluded: missing maternal age, race/\nethnicity or nativity  n = ", cn("excl_other")),
   paste0("Non-Hispanic, single race\nn = ", cn("asian")),
   paste0("All other race/ethnicity groups\nn = ", cn("nonasian")),
-  paste0("Sensitivity comparator:\nnon-Hispanic White mothers\nn = ", cn("white")))
+  paste0("Sensitivity comparator: births to\nnon-Hispanic White mothers\nn = ", cn("white")))
 bx$left <- c(rep(FALSE, 5), rep(TRUE, 4), rep(FALSE, 3))
 bx$ty   <- bx$y + bx$h / 2 - c(rep(0, 9), 0.12, 0.12, 0)
 heads <- data.frame(x = c(0.4 + 1.5, 4.6 + 1.8), y = 1.25 + 0.95 - 0.2,
-                    text = c("Asian mothers", "All other mothers"))
+                    text = c("Births to Asian mothers", "Births to all other mothers"))
 
 ## arrows (x, y, xend, yend) and plain connector lines
 ar <- data.frame(
@@ -182,8 +182,8 @@ rm <- data.frame(
 rm$eq_bmi <- ifelse(!rm$bound, rmb$bmi_int,
                     ifelse(rm$above, rmb$supp_lo, rmb$supp_hi))
 rm$label  <- ifelse(!rm$bound, sprintf("%.1f", rmb$bmi_int),
-                    ifelse(rm$above, "Asian risk higher\nat every BMI",
-                                     "Asian risk lower\nat every BMI"))
+                    ifelse(rm$above, "Asian risk higher\nthroughout",
+                                     "Asian risk lower\nthroughout"))
 stopifnot(!anyNA(rm$outcome), !anyNA(rm$eq_bmi))
 ## Label placement: right of BMI 25 both curves lie above the reference
 ## risk, so a label below and to the right of the marker is clear when it
@@ -230,7 +230,7 @@ p2 <- ggplot(cur, aes(x = bmi, y = risk, colour = pop, fill = pop)) +
   ## curves leave empty (bottom if they run high at BMI >= 40, else top)
   geom_text(data = subset(rm, bound),
             aes(x = Inf, y = note_y, vjust = note_vj,
-                label = paste0("Dotted arrow: no match;\n",
+                label = paste0("No match at BMI 25:\n",
                                sub("\n", " ", label))),
             inherit.aes = FALSE, size = 2.4, hjust = 1.02,
             lineheight = 0.9) +
@@ -240,8 +240,15 @@ p2 <- ggplot(cur, aes(x = bmi, y = risk, colour = pop, fill = pop)) +
   scale_linetype_manual(values = pop_lty, name = NULL) +
   scale_x_continuous(breaks = seq(15, 45, 5)) +
   labs(x = expression("Prepregnancy body mass index (kg/m"^2*")"),
-       y = "Unadjusted risk (%)") +
-  base_theme
+       y = "Unadjusted risk (%)",
+       caption = paste0(
+         "Open circle and dotted line: Asian BMI at which Asian risk equals the non-Asian risk at BMI 25\n",
+         "(comparator BMI 25 only; matches to the non-Asian risk at BMI 30 are reported in the tables).\n",
+         "Matches were sought only within the common supported BMI range (", sprintf("%.1f", min(rmb$supp_lo)), " to ",
+         sprintf("%.1f", max(rmb$supp_hi)), " kg/m\u00b2); 'throughout' refers to this range.\n",
+         "Curves are drawn within each group's 1st to 99th BMI percentile. Shading: pointwise 95% CI.")) +
+  base_theme +
+  theme(plot.caption = element_text(hjust = 0, size = 7.5, lineheight = 1.1))
 
 save_fig(p2, "Figure2", 7.5, 5.2)
 
