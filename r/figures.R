@@ -8,7 +8,7 @@
 ##                     risk-matched BMI marked
 ##           Figure 3  sensitivity vs share of records flagged at BMI >=23
 ##                     and >=25, by population
-##           eFigure   Asian subgroups: share flagged and sensitivity
+##           eFigure 1 Asian subgroups: share flagged and sensitivity
 ## Input   : CSV files written by the SAS scripts (no values are typed in):
 ##             fig1_flow.csv, fig2_curves.csv,
 ##             fig2_observed.csv                   07_figure_data_table1.sas
@@ -285,7 +285,7 @@ save_fig(p3, "Figure3", 7.5, 5.2)
 
 
 ## ---------------------------------------------------------------------------
-## eFigure. Asian subgroups (sensitivity_analyses.sas, Part 4)
+## eFigure 1. Asian subgroups (asian_subgroups.csv, from 05)
 ## ---------------------------------------------------------------------------
 
 sg_levels <- c("Asian Indian", "Filipino", "Other Asian", "Korean",

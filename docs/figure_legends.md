@@ -11,5 +11,5 @@ Lines: restricted cubic spline estimates (5 knots); shading: pointwise 95% CI; d
 **Figure 3. Sensitivity and share of records flagged at BMI cut-offs of 23 and 25, by population.**
 Each arrow runs from the BMI ≥25 cut-off (open circle) to ≥23 (filled circle); White mothers are shown with dashed arrows. The grey diagonal marks sensitivity equal to the share flagged, that is, no discrimination. Small for gestational age is not shown because its risk falls with BMI.
 
-**eFigure [subgroups]. Share flagged and sensitivity for gestational diabetes and hypertensive disorder at BMI ≥23 and ≥25, by Asian subgroup.**
+**eFigure 1. Share flagged and sensitivity for gestational diabetes and hypertensive disorder at BMI ≥23 and ≥25, by Asian subgroup.**
 Filled circle: BMI ≥23; open circle: BMI ≥25. Dashed vertical line: non-Asian mothers at BMI ≥25.

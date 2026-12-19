@@ -6,7 +6,7 @@ Analytic code for:
 
 The study uses US birth records to compare Asian and non-Asian mothers at identical prepregnancy BMI categories. It estimates absolute risks of gestational diabetes, hypertensive disorders of pregnancy, primary cesarean delivery, preterm birth, and small and large for gestational age; the BMI at which Asian risk matches the comparator's risk at BMI 25 and 30; and the classification performance of BMI cut-offs of 23 and 25 kg/m².
 
-**Manuscript status:** Revised manuscript in preparation. Earlier code is preserved as releases [`v1.0`](https://github.com/jtasnimjahan/asian-bmi-birth-outcomes/releases/tag/v1.0) (November 2026 submission), `v2.0` and `v2.1`. Release `v3.0` (December 2026) restricts the analysis to births to US residents and adds the robustness, validation and denominator scripts (see `CHANGELOG.md`).
+**Manuscript status:** Revised manuscript in preparation. Earlier code is preserved as releases [`v1.0`](https://github.com/jtasnimjahan/asian-bmi-birth-outcomes/releases/tag/v1.0) (November 2026 submission), `v2.0` and `v2.1`. Release `v3.0` (December 2026) restricts the analysis to births to US residents and adds the robustness, validation and denominator scripts; `v3.0.1` corrects documentation and code comments only, with no change to the analysis or estimates (see `CHANGELOG.md`).
 
 ## Data
 
@@ -43,26 +43,30 @@ Download the eight files, then set the four folders at the top of `sas/00_run_al
 | 11 | `sas/11_spline_robustness.sas` | Risk-matched BMI with 3, 4, 5 and 6 knots, a 0.01 grid and 10,000 joint draws; all intersections and their frequency across draws |
 | 12 | `sas/12_validation.sas` | Random (50/50) and temporal (2016–2021 vs 2022–2023) development and validation: AUC (DeLong), calibration slope and intercept, calibration deciles, GDM matched cut-offs chosen in development |
 | 13 | `sas/13_outcome_denominators.sas` | Reporting only: for each outcome and population, records at risk, not eligible, of unknown eligibility, with the outcome not reported or not classifiable; eclampsia reporting among records at risk |
-| 14 | `r/figures.R` | Figure 1 (flow of birth records), Figures 2 and 3 and the subgroup eFigure |
+| 14 | `r/figures.R` | Figure 1 (flow of birth records), Figures 2 and 3 and eFigure 1 (Asian subgroups) |
 
 Scripts 02–13 read `ana.analytic_sga` (US residents), which `01` creates; `10` also reads `ana.foreign_sga`. Shared macros: `_assert.sas` (hard validation checks: a failed check writes `ERROR: VALIDATION FAILED` and stops the run) and `_knots.sas` (spline knots computed from the data). Each script writes its complete log (`<script>.log`) and its results as CSV files to the output folder. `r/figures.R` draws every figure from those CSV files, with no values typed in. The Figure 1 counts are checked for reconciliation in `07` and again in `figures.R`, which stops if they do not add up:
 
 | CSV | Written by | Used for |
 |---|---|---|
-| `risks_by_bmi.csv`, `risk_contrasts.csv` | `02` | Table 2, eTables 2–3 |
-| `risk_matched_bmi.csv` | `03` | Table 2, Figure 2 |
-| `classification.csv`, `classification_cells.csv`, `auc.csv` | `04` | Table 3, Figure 3, eTable 4 |
-| `adjusted_risks*.csv`, `interaction_tests*.csv`, `missing_bmi_*.csv`, `alternative_asian_definition.csv`, `asian_subgroups.csv` | `05` | eTables, subgroup eFigure |
-| `missing_bmi_scenarios.csv`, `covariate_missingness.csv`, `marital_not_reported_by_year.csv` | `06` | eTables |
+| `risks_by_bmi.csv`, `risk_contrasts.csv` | `02` | Table 2, eTable 3 |
+| `risk_matched_bmi.csv` | `03` | Table 2, Figure 2, eTable 3B |
+| `classification.csv`, `classification_cells.csv`, `auc.csv` | `04` | Table 3, Figure 3, eTable 5A |
+| `adjusted_risks*.csv`, `interaction_tests*.csv` | `05` | eTable 7 |
+| `missing_bmi_included_excluded.csv`, `missing_bmi_by_year.csv` | `05` | eTable 2B |
+| `asian_subgroups.csv` | `05` | eTable 6, eFigure 1 |
+| `alternative_asian_definition.csv` | `05` | eTable 8E |
+| `missing_bmi_scenarios.csv` | `06` | eTable 2C |
+| `covariate_missingness.csv`, `marital_not_reported_by_year.csv` | `06` | eTable 2A |
 | `fig2_curves.csv`, `fig2_observed.csv`, `table1.csv`, `fig1_flow.csv` | `07` | Figures 1 and 2, Table 1 |
-| `htn_sensitivity_contrasts.csv`, `htn_sensitivity_classification.csv` | `08` | eTable 10 |
-| `gdm_cutoff_grid.csv`, `gdm_matched_cutoffs.csv` | `09` | eTable 11 |
-| `sens_contrasts.csv`, `sens_classification.csv`, `risk_matched_bmi_allbirths.csv`, `risk_matched_bmi_noasiancomp.csv` | `10` | Population-definition sensitivity eTable |
-| `spline_robustness.csv`, `spline_stability.csv` | `11` | Spline robustness eTable |
-| `validation_auc_calibration.csv`, `validation_calibration_deciles.csv`, `validation_gdm_cutoffs.csv`, `validation_fixed_cutoffs.csv` | `12` | Validation eTable |
-| `outcome_denominators.csv`, `eclampsia_reporting.csv` | `13` | Denominators (eTable) |
+| `htn_sensitivity_contrasts.csv`, `htn_sensitivity_classification.csv` | `08` | eTable 8D |
+| `gdm_cutoff_grid.csv`, `gdm_matched_cutoffs.csv` | `09` | eTable 5B |
+| `sens_contrasts.csv`, `sens_classification.csv`, `risk_matched_bmi_allbirths.csv`, `risk_matched_bmi_noasiancomp.csv` | `10` | eTable 8A–C |
+| `spline_robustness.csv`, `spline_stability.csv` | `11` | eTable 4A |
+| `validation_auc_calibration.csv`, `validation_calibration_deciles.csv`, `validation_gdm_cutoffs.csv`, `validation_fixed_cutoffs.csv` | `12` | eTable 4B–C |
+| `outcome_denominators.csv`, `eclampsia_reporting.csv` | `13` | eTable 1 |
 
-Changes that affect previously reported estimates are listed in `CHANGELOG.md`. The v3.0 audit, including a comparison of every v2.1 and v3.0 estimate, is in `docs/v3_audit_report.md` and `docs/v2.1_vs_v3.0_all_estimates.csv`. eTable numbers follow the manuscript in preparation and will be updated with it.
+Changes that affect previously reported estimates are listed in `CHANGELOG.md`. The v3.0 audit, including a comparison of every v2.1 and v3.0 estimate, is in `docs/v3_audit_report.md` and `docs/v2.1_vs_v3.0_all_estimates.csv`. Supplementary table and figure numbers follow the order of first citation in the manuscript (December 2026 draft).
 
 ## Methods in brief
 
