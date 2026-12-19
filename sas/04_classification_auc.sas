@@ -30,7 +30,8 @@ proc printto log="&outdir/04_classification_auc.log" new; run;
 
 /* knots: 5th, 27.5th, 50th, 72.5th and 95th BMI percentiles, all records
    (printed in the log of 03_risk_matched_bmi.sas) */
-%let k1 = 19.1; %let k2 = 22.7; %let k3 = 25.8; %let k4 = 30.2; %let k5 = 40.6;
+%include "&codedir/_knots.sas";
+%getknots(ana.analytic_sga)   /* same knots as 03, from the data */
 
 
 /*--------------------------------------------------------------------------

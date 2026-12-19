@@ -28,7 +28,8 @@ proc printto log="&outdir/07_figure_data_table1.log" new; run;
 %let outs6 = gdm htn_disorder primary_cs ptb sga lga;
 /* knots: 5th, 27.5th, 50th, 72.5th and 95th BMI percentiles, all records
    (printed in the log of 03_risk_matched_bmi.sas) */
-%let k1 = 19.1; %let k2 = 22.7; %let k3 = 25.8; %let k4 = 30.2; %let k5 = 40.6;
+%include "&codedir/_knots.sas";
+%getknots(ana.analytic_sga)   /* same knots as 03, from the data */
 
 
 /*--------------------------------------------------------------------------
@@ -279,8 +280,8 @@ data t1cont(keep=ord variable level n_asian pct_asian n_nonasian pct_nonasian
         _m(where=(pop='NonAsian') rename=(%rn(b)))
         _m(where=(pop='White')    rename=(%rn(c)));
   array lab{8} $40 _temporary_ ('Prepregnancy BMI (kg/m2)' 'Maternal age (years)'
-                                'Gestational diabetes' 'Hypertensive disorder'
-                                'Primary caesarean (no prior caesarean)'
+                                'Gestational diabetes' 'New-onset hypertensive disorder'
+                                'Primary cesarean (no prior cesarean)'
                                 'Preterm birth (<37 weeks)' 'Small for gestational age'
                                 'Large for gestational age');
   array ma{8} bmi_Mean_a mager_Mean_a gdm_Mean_a htn_disorder_Mean_a primary_cs_Mean_a ptb_Mean_a sga_Mean_a lga_Mean_a;
@@ -331,9 +332,10 @@ title;
   (same exclusion rules as 01_build_analytic_file.sas)
 ============================================================================*/
 data _null_;
-  set ana.allyears(keep=dplural bmi bmi_r mager mracehisp mbstate_rec) end=eof;
+  set ana.allyears(keep=restatus dplural bmi bmi_r mager mracehisp mbstate_rec) end=eof;
   n_all + 1;
-  if dplural = 1 then do;
+  if restatus in (1,2,3) then n_res + 1;
+  if restatus in (1,2,3) and dplural = 1 then do;
     n_single + 1;
     if 13.0 <= bmi <= 69.9 and bmi_r ne 9 then do;
       n_bmi + 1;
@@ -347,7 +349,8 @@ data _null_;
     end;
   end;
   if eof then do;
-    call symputx('n_all', n_all);       call symputx('n_single', n_single);
+    call symputx('n_all', n_all);       call symputx('n_res', n_res);
+    call symputx('n_single', n_single);
     call symputx('n_bmi', n_bmi);       call symputx('n_analytic', n_analytic);
     call symputx('n_asian', n_asian);   call symputx('n_nonasian', n_nonasian);
     call symputx('n_white', n_white);
@@ -363,7 +366,9 @@ quit;
 data fig.fig1_flow;
   length item $24 label $60;
   item = 'all_records';     label = 'Birth records, 2016-2023';                n = &n_all;      output;
-  item = 'excl_plural';     label = 'Excluded: plural births';                 n = &n_all - &n_single;      output;
+  item = 'excl_foreign';    label = 'Excluded: mother not a US resident';      n = &n_all - &n_res;         output;
+  item = 'residents';       label = 'Births to US residents';                  n = &n_res;      output;
+  item = 'excl_plural';     label = 'Excluded: plural births';                 n = &n_res - &n_single;      output;
   item = 'singletons';      label = 'Singleton births';                        n = &n_single;   output;
   item = 'excl_bmi';        label = 'Excluded: missing or implausible BMI';    n = &n_single - &n_bmi;      output;
   item = 'valid_bmi';       label = 'Valid prepregnancy BMI';                  n = &n_bmi;      output;
@@ -378,15 +383,12 @@ run;
 /* Reconciliation: each step equals the previous step minus its exclusion;
    Asian + non-Asian = analytic sample; White is a subset of non-Asian; the
    counts derived from ana.allyears equal those in ana.analytic_sga. */
-data _null_;
-  ok = 1;
-  if &n_asian + &n_nonasian ne &n_analytic then ok = 0;
-  if &n_white > &n_nonasian then ok = 0;
-  if &n_sga ne &n_analytic or &n_sga_asian ne &n_asian
-     or &n_sga_nonasian ne &n_nonasian or &n_sga_white ne &n_white then ok = 0;
-  if ok then put 'NOTE: Figure 1 flow counts reconcile with each other and with ANA.ANALYTIC_SGA.';
-  else put 'WARNING: Figure 1 flow counts do not reconcile. Check 01 and 07.';
-run;
+%include "&codedir/_assert.sas";
+%assert(&n_asian + &n_nonasian eq &n_analytic, Figure 1: Asian + non-Asian is analytic sample)
+%assert(&n_white le &n_nonasian, Figure 1: White mothers are a subset of non-Asian mothers)
+%assert(&n_sga eq &n_analytic and &n_sga_asian eq &n_asian and &n_sga_nonasian eq &n_nonasian
+        and &n_sga_white eq &n_white, Figure 1 counts equal those in ANA.ANALYTIC_SGA)
+%assert(&n_analytic eq 27962128 and &n_asian eq 1756026, Figure 1 analytic counts are the expected resident-only counts)
 
 title "Figure 1. Flow of birth records (reconciled)";
 proc print data=fig.fig1_flow noobs; run;

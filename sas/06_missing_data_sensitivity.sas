@@ -127,15 +127,18 @@ F 42 0.477 3623.167 0.118
 ;
 
 data mp0;
-  set ana.allyears(keep=dplural mager mracehisp mbstate_rec bmi bmi_r rf_ghype
-                        rf_ehype rf_pdiab rf_gdiab oegest_comb rdmeth_rec dbwt sex);
-  where dplural = 1 and 12 <= mager <= 50
+  set ana.allyears(keep=restatus dplural mager mracehisp mbstate_rec bmi bmi_r rf_ghype
+                        rf_ehype rf_phype rf_pdiab rf_gdiab oegest_comb rdmeth_rec dbwt sex);
+  where restatus in (1,2,3) and dplural = 1 and 12 <= mager <= 50
         and mracehisp in (1,2,3,4,5,6,7) and mbstate_rec in (1,2)
         and not (13.0 <= bmi <= 69.9 and bmi_r ne 9);
 
-  if upcase(rf_ghype) = 'Y' or upcase(rf_ehype) = 'Y' then htn_disorder = 1;
+  /* new-onset hypertensive disorders; requires confirmed absence of chronic
+     hypertension (as in 01) */
+  if upcase(rf_phype) ne 'N' then htn_disorder = .;
+  else if upcase(rf_ghype) = 'Y' or upcase(rf_ehype) = 'Y' then htn_disorder = 1;
   else if upcase(rf_ghype) = 'N' and upcase(rf_ehype) = 'N' then htn_disorder = 0;
-  if upcase(rf_pdiab) ne 'Y' then do;
+  if upcase(rf_pdiab) = 'N' then do;   /* confirmed absence, as in 01 */
     if upcase(rf_gdiab) = 'Y' then gdm = 1;
     else if upcase(rf_gdiab) = 'N' then gdm = 0;
   end;
@@ -155,8 +158,11 @@ data mp;
   length pop $8;
   if nmiss(L, M, S) = 0 and dbwt not in (., 9999) then do;
     bw_z = ((dbwt / M)**L - 1) / (L * S);
-    sga  = (bw_z < -1.2815516);
-    lga  = (bw_z >  1.2815516);
+    /* implausible birthweight for gestational age (|z| > 5): SGA/LGA missing, as in 01 */
+    if abs(bw_z) <= 5 then do;
+      sga  = (bw_z < -1.2815516);
+      lga  = (bw_z >  1.2815516);
+    end;
   end;
   pop = ifc(mracehisp = 4, 'Asian', 'NonAsian');
   output;
@@ -164,7 +170,7 @@ data mp;
   keep pop &outs6;
 run;
 
-title "Check: records excluded only for BMI (expect Asian 39,487; NonAsian 584,541)";
+title "Check: US-resident records excluded only for BMI (v2.1, all births: Asian 39,487; NonAsian 584,541)";
 proc freq data=mp; tables pop / nocum; run;
 title;
 

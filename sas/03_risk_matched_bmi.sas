@@ -33,7 +33,7 @@
 ***      least k intersections. The share of draws with no intersection
 ***      and with multiple intersections is reported.
 ***
-*** Outcomes: GDM, hypertensive disorder, primary caesarean, preterm birth,
+*** Outcomes: GDM, hypertensive disorder, primary cesarean, preterm birth,
 ***   LGA, and SGA as a complementary outcome. SGA risk falls as BMI rises
 ***   in both populations, so a higher BMI cut-off does not "capture" SGA
 ***   risk. It is retained because the same cut-off decision applies to
@@ -66,40 +66,42 @@ options nocenter ls=200 ps=max;
 %if not %symexist(outdir)  %then %do; %let outdir  = /path/to/your/output; %end;
 libname ana "&datadir";               /* SAS datasets (from 01)              */
 
+/* Population (set by 10_population_definition_sensitivity.sas for its
+   sensitivity runs; defaults give the primary analysis):
+     rmb_in   input data set
+     rmb_comp condition a non-Asian record must meet to be in the comparator
+     rmb_tag  suffix for this run's log and CSV                              */
+%if not %symexist(rmb_in)   %then %do; %let rmb_in   = ana.analytic_sga; %end;
+%if not %symexist(rmb_comp) %then %do; %let rmb_comp = 1;                %end;
+%if not %symexist(rmb_tag)  %then %do; %let rmb_tag  = ;                 %end;
+
 %let outs  = gdm htn_disorder primary_cs ptb lga sga;
 %let nsim  = 2000;
 %let seed  = 20261215;
 %let kmax  = 4;                          /* max intersections stored        */
 
 /* keep the full log for this run */
-proc printto log="&outdir/03_risk_matched_bmi.log" new; run;
+proc printto log="&outdir/03_risk_matched_bmi&rmb_tag..log" new; run;
+%put NOTE: population: &rmb_in, comparator condition: &rmb_comp;
 %put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
 
 
 /*============================================================================
   1. Knots (all records)
 ============================================================================*/
-proc univariate data=ana.analytic_sga noprint;
-  var bmi;
-  output out=_k pctlpts=5 27.5 50 72.5 95 pctlpre=k;
-run;
-data _null_;
-  set _k;
-  call symputx('k1', k5);    call symputx('k2', k27_5); call symputx('k3', k50);
-  call symputx('k4', k72_5); call symputx('k5', k95);
-run;
-%put NOTE: knots &k1 &k2 &k3 &k4 &k5;
+%include "&codedir/_knots.sas";
+%getknots(&rmb_in)
 
 
 /*============================================================================
   2. Counts by population and BMI (0.1 units); support by population
 ============================================================================*/
 data v / view=v;
-  set ana.analytic_sga(keep=asian raceeth bmi &outs);
+  set &rmb_in(keep=asian anyasian raceeth bmi &outs);
   length pop $8;
   bmi10 = round(bmi*10);
-  if asian = 1 then pop = 'Asian'; else pop = 'NonAsian';
-  output;
+  if asian = 1 then do; pop = 'Asian'; output; end;
+  else if (&rmb_comp) then do; pop = 'NonAsian'; output; end;
   if raceeth = 'NHWhite' then do; pop = 'White'; output; end;
 run;
 
@@ -312,7 +314,7 @@ proc print data=rmb noobs;
 run;
 title;
 
-proc export data=rmb outfile="&outdir/risk_matched_bmi.csv" dbms=csv replace; run;
+proc export data=rmb outfile="&outdir/risk_matched_bmi&rmb_tag..csv" dbms=csv replace; run;
 
 %put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;

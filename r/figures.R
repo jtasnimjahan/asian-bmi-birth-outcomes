@@ -34,8 +34,8 @@ save_fig <- function(p, name, w, h) {
 }
 
 outcome_key <- c(gdm          = "Gestational diabetes",
-                 htn_disorder = "Hypertensive disorder",
-                 primary_cs   = "Primary caesarean",
+                 htn_disorder = "New-onset hypertensive disorder",
+                 primary_cs   = "Primary cesarean",
                  ptb          = "Preterm birth",
                  sga          = "Small for gestational age",
                  lga          = "Large for gestational age")
@@ -62,8 +62,10 @@ N <- setNames(as.numeric(gsub(",", "", fl$n)), trimws(fl$item))
 
 ## reconciliation: stop rather than draw a figure whose counts do not add up
 checks <- c(
-  "singletons = all records - plural births" =
-    N[["singletons"]] == N[["all_records"]] - N[["excl_plural"]],
+  "US residents = all records - foreign residents" =
+    N[["residents"]] == N[["all_records"]] - N[["excl_foreign"]],
+  "singletons = US residents - plural births" =
+    N[["singletons"]] == N[["residents"]] - N[["excl_plural"]],
   "valid BMI = singletons - BMI exclusions" =
     N[["valid_bmi"]] == N[["singletons"]] - N[["excl_bmi"]],
   "analytic = valid BMI - other exclusions" =
@@ -73,7 +75,7 @@ checks <- c(
   "White within non-Asian" =
     N[["white"]] > 0 && N[["white"]] <= N[["nonasian"]],
   "all exclusions positive" =
-    min(N[c("excl_plural", "excl_bmi", "excl_other")]) > 0)
+    min(N[c("excl_foreign", "excl_plural", "excl_bmi", "excl_other")]) > 0)
 if (!all(checks))
   stop("Figure 1 counts do not reconcile: ",
        paste(names(checks)[!checks], collapse = "; "))
@@ -84,35 +86,38 @@ cn <- function(k) format(N[[k]], big.mark = ",", scientific = FALSE, trim = TRUE
 ## boxes: x, y = lower-left corner (inches on an 8.6 x 7.4 canvas)
 MX <- 0.5; MW <- 3.6; BH <- 0.5; cx <- MX + MW / 2
 EX <- 4.55; EW <- 3.75
+MY <- c(6.85, 5.85, 4.85, 3.85, 2.85)      # main column, top to bottom
+EY <- MY[1:4] - 0.5                         # exclusion boxes, between them
 bx <- data.frame(
-  x = c(rep(MX, 4), rep(EX, 3), 0.4, 4.6, 4.6),
-  y = c(6.65, 5.45, 4.25, 3.05, 6.05, 4.85, 3.65, 1.45, 1.45, 0.35),
-  w = c(rep(MW, 4), rep(EW, 3), 3.0, 3.6, 3.6),
-  h = c(rep(BH, 7), 0.95, 0.95, 0.75))
+  x = c(rep(MX, 5), rep(EX, 4), 0.4, 4.6, 4.6),
+  y = c(MY, EY, 1.25, 1.25, 0.15),
+  w = c(rep(MW, 5), rep(EW, 4), 3.0, 3.6, 3.6),
+  h = c(rep(BH, 9), 0.95, 0.95, 0.75))
 bx$text <- c(
   paste0("Birth records, United States, 2016–2023\n(NVSS natality files)  N = ", cn("all_records")),
+  paste0("Births to US residents\nN = ", cn("residents")),
   paste0("Singleton births\nN = ", cn("singletons")),
   paste0("Valid prepregnancy BMI\nN = ", cn("valid_bmi")),
   paste0("Analytic sample\nN = ", cn("analytic"), " birth records"),
+  paste0("Excluded: mother not a US resident\nn = ", cn("excl_foreign")),
   paste0("Excluded: plural births\nn = ", cn("excl_plural")),
   paste0("Excluded: missing or implausible BMI\n(outside 13.0–69.9 kg/m²)  n = ", cn("excl_bmi")),
   paste0("Excluded: missing maternal age, race/\nethnicity or nativity  n = ", cn("excl_other")),
   paste0("Non-Hispanic, single race\nn = ", cn("asian")),
   paste0("All other race/ethnicity groups\nn = ", cn("nonasian")),
-  paste0("Sensitivity comparator:\nnon-Hispanic White mothers\nn = ", cn("white")))
-bx$left <- c(rep(FALSE, 4), rep(TRUE, 3), rep(FALSE, 3))
-bx$ty   <- bx$y + bx$h / 2 - c(rep(0, 7), 0.12, 0.12, 0)
-heads <- data.frame(x = c(0.4 + 1.5, 4.6 + 1.8), y = 1.45 + 0.95 - 0.2,
-                    text = c("Asian mothers", "Non-Asian mothers"))
+  paste0("Sensitivity comparator: births to\nnon-Hispanic White mothers\nn = ", cn("white")))
+bx$left <- c(rep(FALSE, 5), rep(TRUE, 4), rep(FALSE, 3))
+bx$ty   <- bx$y + bx$h / 2 - c(rep(0, 9), 0.12, 0.12, 0)
+heads <- data.frame(x = c(0.4 + 1.5, 4.6 + 1.8), y = 1.25 + 0.95 - 0.2,
+                    text = c("Births to Asian mothers", "Births to all other mothers"))
 
 ## arrows (x, y, xend, yend) and plain connector lines
 ar <- data.frame(
-  x    = c(rep(cx, 3), rep(cx, 3), 1.9, 6.4, 6.4),
-  y    = c(6.65, 5.45, 4.25, 6.05 + BH / 2, 4.85 + BH / 2, 3.65 + BH / 2, 2.7, 2.7, 1.45),
-  xend = c(rep(cx, 3), rep(EX, 3), 1.9, 6.4, 6.4),
-  yend = c(5.45 + BH, 4.25 + BH, 3.05 + BH, 6.05 + BH / 2, 4.85 + BH / 2,
-           3.65 + BH / 2, 1.45 + 0.95, 1.45 + 0.95, 0.35 + 0.75))
-ln <- data.frame(x = c(cx, 1.9), y = c(3.05, 2.7), xend = c(cx, 6.4), yend = c(2.7, 2.7))
+  x    = c(rep(cx, 4), rep(cx, 4), 1.9, 6.4, 6.4),
+  y    = c(MY[1:4], EY + BH / 2, 2.6, 2.6, 1.25),
+  xend = c(rep(cx, 4), rep(EX, 4), 1.9, 6.4, 6.4),
+  yend = c(MY[2:5] + BH, EY + BH / 2, 1.25 + 0.95, 1.25 + 0.95, 0.15 + 0.75))
+ln <- data.frame(x = c(cx, 1.9), y = c(MY[5], 2.6), xend = c(cx, 6.4), yend = c(2.6, 2.6))
 
 p1 <- ggplot() +
   geom_rect(data = bx, aes(xmin = x, xmax = x + w, ymin = y, ymax = y + h),
@@ -128,11 +133,7 @@ p1 <- ggplot() +
   geom_segment(data = ar, aes(x = x, y = y, xend = xend, yend = yend),
                linewidth = 0.45,
                arrow = arrow(length = unit(0.07, "in"), type = "closed")) +
-  annotate("text", x = 0.4, y = 0.75, hjust = 0, size = 2.7, colour = "#333333",
-           lineheight = 1.05,
-           label = paste("Outcome-specific denominators exclude records with the",
-                         "outcome unknown; GDM excludes pre-existing diabetes;",
-                         "primary caesarean excludes prior caesarean.", sep = "\n")) +
+  ## explanatory notes (denominators) are in the figure legend, docs/figure_legends.md
   coord_fixed(xlim = c(0, 8.6), ylim = c(0, 7.4), expand = FALSE) +
   theme_void() +
   theme(plot.background = element_rect(colour = NA, fill = "white"))
@@ -175,8 +176,8 @@ rm <- data.frame(
 rm$eq_bmi <- ifelse(!rm$bound, rmb$bmi_int,
                     ifelse(rm$above, rmb$supp_lo, rmb$supp_hi))
 rm$label  <- ifelse(!rm$bound, sprintf("%.1f", rmb$bmi_int),
-                    ifelse(rm$above, "Asian risk higher\nat every BMI",
-                                     "Asian risk lower\nat every BMI"))
+                    ifelse(rm$above, "Asian risk higher\nthroughout",
+                                     "Asian risk lower\nthroughout"))
 stopifnot(!anyNA(rm$outcome), !anyNA(rm$eq_bmi))
 ## Label placement: right of BMI 25 both curves lie above the reference
 ## risk, so a label below and to the right of the marker is clear when it
@@ -223,7 +224,7 @@ p2 <- ggplot(cur, aes(x = bmi, y = risk, colour = pop, fill = pop)) +
   ## curves leave empty (bottom if they run high at BMI >= 40, else top)
   geom_text(data = subset(rm, bound),
             aes(x = Inf, y = note_y, vjust = note_vj,
-                label = paste0("Dotted arrow: no match;\n",
+                label = paste0("No match at BMI 25:\n",
                                sub("\n", " ", label))),
             inherit.aes = FALSE, size = 2.4, hjust = 1.02,
             lineheight = 0.9) +
@@ -277,11 +278,8 @@ p3 <- ggplot(f3, aes(x = flagged, y = sens, colour = pop)) +
   scale_shape_manual(values = c(16, 21), name = "BMI cut-off") +
   scale_linetype_manual(values = pop_lty, guide = "none") +
   coord_cartesian(xlim = c(30, 75), ylim = c(35, 90)) +
-  labs(x = "Records flagged (%)", y = "Sensitivity (%)",
-       caption = paste("Arrows run from the BMI \u226525 cut-off to \u226523 (White mothers dashed).",
-                       "Grey diagonal: sensitivity equal to the share flagged (no discrimination).")) +
-  base_theme +
-  theme(plot.caption = element_text(hjust = 0, size = 8))
+  labs(x = "Records flagged (%)", y = "Sensitivity (%)") +
+  base_theme
 
 save_fig(p3, "Figure3", 7.5, 5.2)
 
@@ -331,9 +329,7 @@ pe <- ggplot(sgl, aes(x = value, y = group)) +
              fill = "white", stroke = 0.7) +
   facet_wrap(~ measure, ncol = 3, scales = "free_x") +
   scale_shape_manual(values = c(16, 21), name = "BMI cut-off") +
-  labs(x = NULL, y = NULL,
-       caption = "Dashed line: non-Asian mothers at BMI \u226525.") +
-  base_theme +
-  theme(plot.caption = element_text(hjust = 0, size = 8))
+  labs(x = NULL, y = NULL) +
+  base_theme
 
 save_fig(pe, "eFigure_subgroups", 8, 3.6)
