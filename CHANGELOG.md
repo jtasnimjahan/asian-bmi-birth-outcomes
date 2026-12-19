@@ -2,6 +2,14 @@
 
 Changes since release `v1.0` (code for the November 2026 submission) that affect previously reported estimates. Values before and after are as printed by the SAS scripts.
 
+## Documentation updates after v3.0 (December 2026)
+
+No analysis, estimate or output changed.
+
+- `docs/v2.1_vs_v3.0_all_estimates.csv` is now in the repository (exception added to `.gitignore`).
+- Check headings in `01`, `04` and `09` no longer quote expected values from v2.1; the printed output shows the values.
+- `docs/v3_audit_report.md` rewritten as a formal audit record with the release status; unsupported statements removed from this changelog and the documentation; eclampsia non-reporting among non-Asian records at risk corrected to 2.3%.
+
 ## v3.0 (December 2026)
 
 Full rerun restricted to births to US residents, with revised outcome denominators, added robustness and validation analyses, and hard validation checks. All outputs were written to new folders; v1.0, v2.0 and v2.1 code, datasets and outputs are unchanged. Every v2.1 and v3.0 estimate is compared in `docs/v2.1_vs_v3.0_all_estimates.csv` (1,617 matched comparisons and 16 relabelled Table 1 rows), and the audit is in `docs/v3_audit_report.md`.
