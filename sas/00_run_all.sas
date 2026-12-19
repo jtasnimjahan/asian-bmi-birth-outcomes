@@ -6,7 +6,7 @@
 ***           perinatal outcomes in a US population-based cross-sectional
 ***           study, 2016-2023 (NVSS natality public-use files)
 *** Purpose : Full reproducibility run. Sets the paths once and runs scripts
-***           01 to 09 in order. Each script writes its complete log
+***           01 to 12 in order. Each script writes its complete log
 ***           (<script>.log) and its CSV outputs to &outdir.
 ***           After the run, r/figures.R draws the figures from those CSVs.
 *** Software: SAS 9.4M5 or later (SAS/STAT, SAS/IML)
@@ -32,6 +32,9 @@ libname _mkout clear;
 %include "&codedir/07_figure_data_table1.sas";
 %include "&codedir/08_htn_sensitivity.sas";
 %include "&codedir/09_gdm_matched_sensitivity.sas";
+%include "&codedir/10_population_definition_sensitivity.sas";
+%include "&codedir/11_spline_robustness.sas";
+%include "&codedir/12_validation.sas";
 
 /* Search every log for problems: prints any ERROR, WARNING or
    uninitialized/invalid-data line, by script */

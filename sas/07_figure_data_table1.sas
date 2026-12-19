@@ -279,8 +279,8 @@ data t1cont(keep=ord variable level n_asian pct_asian n_nonasian pct_nonasian
         _m(where=(pop='NonAsian') rename=(%rn(b)))
         _m(where=(pop='White')    rename=(%rn(c)));
   array lab{8} $40 _temporary_ ('Prepregnancy BMI (kg/m2)' 'Maternal age (years)'
-                                'Gestational diabetes' 'Hypertensive disorder'
-                                'Primary caesarean (no prior caesarean)'
+                                'Gestational diabetes' 'New-onset hypertensive disorder'
+                                'Primary cesarean (no prior cesarean)'
                                 'Preterm birth (<37 weeks)' 'Small for gestational age'
                                 'Large for gestational age');
   array ma{8} bmi_Mean_a mager_Mean_a gdm_Mean_a htn_disorder_Mean_a primary_cs_Mean_a ptb_Mean_a sga_Mean_a lga_Mean_a;
@@ -331,9 +331,10 @@ title;
   (same exclusion rules as 01_build_analytic_file.sas)
 ============================================================================*/
 data _null_;
-  set ana.allyears(keep=dplural bmi bmi_r mager mracehisp mbstate_rec) end=eof;
+  set ana.allyears(keep=restatus dplural bmi bmi_r mager mracehisp mbstate_rec) end=eof;
   n_all + 1;
-  if dplural = 1 then do;
+  if restatus in (1,2,3) then n_res + 1;
+  if restatus in (1,2,3) and dplural = 1 then do;
     n_single + 1;
     if 13.0 <= bmi <= 69.9 and bmi_r ne 9 then do;
       n_bmi + 1;
@@ -347,7 +348,8 @@ data _null_;
     end;
   end;
   if eof then do;
-    call symputx('n_all', n_all);       call symputx('n_single', n_single);
+    call symputx('n_all', n_all);       call symputx('n_res', n_res);
+    call symputx('n_single', n_single);
     call symputx('n_bmi', n_bmi);       call symputx('n_analytic', n_analytic);
     call symputx('n_asian', n_asian);   call symputx('n_nonasian', n_nonasian);
     call symputx('n_white', n_white);
@@ -363,7 +365,9 @@ quit;
 data fig.fig1_flow;
   length item $24 label $60;
   item = 'all_records';     label = 'Birth records, 2016-2023';                n = &n_all;      output;
-  item = 'excl_plural';     label = 'Excluded: plural births';                 n = &n_all - &n_single;      output;
+  item = 'excl_foreign';    label = 'Excluded: mother not a US resident';      n = &n_all - &n_res;         output;
+  item = 'residents';       label = 'Births to US residents';                  n = &n_res;      output;
+  item = 'excl_plural';     label = 'Excluded: plural births';                 n = &n_res - &n_single;      output;
   item = 'singletons';      label = 'Singleton births';                        n = &n_single;   output;
   item = 'excl_bmi';        label = 'Excluded: missing or implausible BMI';    n = &n_single - &n_bmi;      output;
   item = 'valid_bmi';       label = 'Valid prepregnancy BMI';                  n = &n_bmi;      output;

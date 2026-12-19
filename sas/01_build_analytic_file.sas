@@ -52,6 +52,7 @@ proc printto log="&outdir/01_build_analytic_file.log" new; run;
       @75   mager        2.    /* maternal age                          */
       @79   mager9       1.    /* age recode 9                          */
       @84   mbstate_rec  1.    /* nativity: 1 US, 2 foreign, 3 unknown  */
+      @104  restatus     1.    /* residence: 1-3 US resident, 4 foreign */
       @105  mrace31      2.    /* race recode 31                        */
       @107  mrace6       1.    /* race recode 6                         */
       @108  mrace15      2.    /* race recode 15 (04 = Asian Indian)    */
@@ -68,7 +69,11 @@ proc printto log="&outdir/01_build_analytic_file.log" new; run;
       @315  rf_phype    $1.    /* pre-pregnancy hypertension            */
       @316  rf_ghype    $1.    /* gestational hypertension              */
       @317  rf_ehype    $1.    /* eclampsia                             */
+      @319  f_rf_pdiab   1.    /* prepregnancy diabetes reporting flag  */
       @320  f_rf_gdiab   1.    /* GDM reporting flag, 1 = reports       */
+      @321  f_rf_phyper  1.    /* chronic hypertension reporting flag   */
+      @322  f_rf_ghyper  1.    /* gestational hypertension flag         */
+      @323  f_rf_eclamp  1.    /* eclampsia flag (not all states <2022) */
       @407  rdmeth_rec   1.    /* delivery method recode                */
       @436  pay_rec      1.    /* payment source                        */
       @454  dplural      1.    /* plurality                             */
@@ -109,8 +114,38 @@ title;
   2. EXCLUSIONS
 ============================================================================*/
 
-data step1;
+/* Residence (v3.0): primary population is births to US residents (RESTATUS
+   1-3: resident, intrastate or interstate nonresident). Births to foreign
+   residents (RESTATUS 4) go through the same exclusions and are kept in
+   ana.foreign_sga for the all-births sensitivity analysis. Nativity is a
+   separate variable: foreign-born US residents stay in the primary sample. */
+title "Check: RESTATUS codes (only 1-4 expected; any other code is an error)";
+proc freq data=ana.allyears; tables year*restatus / norow nocol nopercent missing; run;
+title;
+data _null_;
+  set ana.allyears(keep=restatus);
+  if restatus not in (1,2,3,4) then do;
+    put 'WARNING: unexpected RESTATUS value ' restatus=;
+    stop;
+  end;
+run;
+
+data step0 foreign0;
   set ana.allyears;
+  if restatus in (1,2,3) then output step0;
+  else output foreign0;
+run;
+
+/* foreign residents: same exclusions, in one step */
+data foreign_pooled;
+  set foreign0;
+  if dplural = 1 and 13.0 <= bmi <= 69.9 and bmi_r ne 9
+     and 12 <= mager <= 50 and mracehisp in (1,2,3,4,5,6,7)
+     and mbstate_rec in (1,2);
+run;
+
+data step1;
+  set step0;
   if dplural = 1;
 run;
 
@@ -127,15 +162,23 @@ data analytic_pooled;
 run;
 
 proc sql;
-  title "Exclusion flow (expect 29,950,846 / 28,966,905 / 28,308,684 / 28,024,153)";
+  title "Exclusion flow (expect 29,950,846 / 29,882,341 US residents / ... / 27,962,128 analytic)";
   select "All records"            as step length=30, count(*) as n format=comma12. from ana.allyears
+  union all select "US residents",            count(*) from step0
   union all select "Singletons",              count(*) from step1
   union all select "Valid BMI",               count(*) from step2
-  union all select "Valid age/race/nativity", count(*) from analytic_pooled;
+  union all select "Valid age/race/nativity", count(*) from analytic_pooled
+  union all select "Foreign residents, same exclusions (sensitivity)", count(*) from foreign_pooled;
 quit;
 title;
 
-proc datasets lib=work nolist; delete step1 step2; quit;
+/* one file for the derivations; split again by residence at the end */
+data analytic_pooled;
+  set analytic_pooled foreign_pooled;
+  resident = (restatus in (1,2,3));
+run;
+
+proc datasets lib=work nolist; delete step0 foreign0 step1 step2 foreign_pooled; quit;
 
 
 /*============================================================================
@@ -176,6 +219,10 @@ data ana.analytic_pooled;
   end;
   asian = (raceeth = 'NHAsian');
 
+  /* any Asian race reported (MRACE31; list verified in all 8 User Guides),
+     for the stricter comparator that excludes all Asian ancestry */
+  anyasian = (mrace31 in (4,8,11,13,14,17,19,20,22,24,25,26,27,29,30,31));
+
   /* Nativity */
   length nativity $11;
   if      mbstate_rec = 1 then nativity = 'USborn';
@@ -198,10 +245,25 @@ data ana.analytic_pooled;
   if rdmeth_rec in (1,3) then primary_cs = (rdmeth_rec = 3);
   else primary_cs = .;
 
-  /* Hypertensive disorders: gestational hypertension or eclampsia */
-  if upcase(rf_ghype) = 'Y' or upcase(rf_ehype) = 'Y' then htn_disorder = 1;
-  else if upcase(rf_ghype) = 'N' and upcase(rf_ehype) = 'N' then htn_disorder = 0;
-  else htn_disorder = .;
+  /* Hypertensive disorders, v2 definition (kept for sensitivity analysis):
+     gestational hypertension (incl. preeclampsia) or eclampsia, all mothers */
+  if upcase(rf_ghype) = 'Y' or upcase(rf_ehype) = 'Y' then htn_any = 1;
+  else if upcase(rf_ghype) = 'N' and upcase(rf_ehype) = 'N' then htn_any = 0;
+  else htn_any = .;
+
+  /* Primary (v3.0): new-onset hypertensive disorders of pregnancy among
+     mothers without chronic hypertension. On the certificate a mother with
+     prepregnancy (chronic) hypertension is never also coded gestational
+     hypertension, so she is not at risk of the outcome as recorded and is
+     excluded from this denominator (as pre-existing diabetes is for GDM).
+     Superimposed preeclampsia cannot be identified. */
+  if upcase(rf_phype) = 'Y' then htn_disorder = .;
+  else htn_disorder = htn_any;
+  chronic_htn = (upcase(rf_phype) = 'Y');
+
+  /* eclampsia reported by the jurisdiction (flag 1); in non-reporting areas
+     RF_EHYPE is coded N, which is not confirmed absence */
+  ecl_reporting = (f_rf_eclamp = 1);
 
   /* Gestational diabetes; women with pre-existing diabetes not at risk */
   if      upcase(rf_pdiab) = 'Y' then gdm = .;
@@ -285,15 +347,23 @@ proc sql;
        on upcase(a.sex) = r.sex and a.oegest_comb = r.ga;
 quit;
 
-data ana.analytic_sga;
+data ana.analytic_sga ana.foreign_sga;
   set ana.analytic_sga;
   if nmiss(L, M, S) = 0 and dbwt not in (., 9999) then do;
     bw_z = ((dbwt / M)**L - 1) / (L * S);
-    sga  = (bw_z < -1.2815516);    /* <10th percentile */
-    lga  = (bw_z >  1.2815516);    /* >90th percentile */
+    /* unrestricted (v2 definition, kept for sensitivity analysis) */
+    sga_all = (bw_z < -1.2815516);    /* <10th percentile */
+    lga_all = (bw_z >  1.2815516);    /* >90th percentile */
+    /* primary (v3.0): birthweight implausible for gestational age when
+       |z| > 5; SGA/LGA set to missing for those records */
+    z_implaus = (abs(bw_z) > 5);
+    if z_implaus then do; sga = .; lga = .; end;
+    else do; sga = sga_all; lga = lga_all; end;
   end;
-  else do; bw_z = .; sga = .; lga = .; end;
+  else do; bw_z = .; sga_all = .; lga_all = .; z_implaus = .; sga = .; lga = .; end;
   drop L M S;
+  if resident then output ana.analytic_sga;   /* primary: US residents */
+  else output ana.foreign_sga;               /* all-births sensitivity */
 run;
 
 
@@ -301,9 +371,54 @@ run;
   5. CHECKS
 ============================================================================*/
 
+title "Check: analytic counts (expect resident 27,962,128 = Asian 1,756,026 + non-Asian 26,206,102; foreign 62,025)";
+proc sql;
+  select 'Resident (primary)' as file length=30, count(*) as n format=comma12.,
+         sum(asian=1) as asian format=comma12., sum(asian=0) as nonasian format=comma12.
+    from ana.analytic_sga
+  union all
+  select 'Foreign residents (sensitivity)', count(*), sum(asian=1), sum(asian=0)
+    from ana.foreign_sga;
+quit;
+
+title "Check: reporting flags by residence, all records (GDM and eclampsia)";
+proc freq data=ana.allyears;
+  tables restatus*f_rf_gdiab restatus*f_rf_eclamp / norow nocol nopercent missing;
+run;
+
+title "Check: eclampsia reporting flag by year, primary sample";
+proc freq data=ana.analytic_sga;
+  tables year*f_rf_eclamp / norow nocol nopercent missing;
+run;
+
+title "Check: outcome status, primary sample (missing = not eligible or unknown)";
+proc freq data=ana.analytic_sga;
+  tables chronic_htn htn_any*htn_disorder / missing list;
+run;
+
+title "Check: Aris reference in its own year (2017): share <10th and >90th percentile";
+title2 "by sex and gestational week (unrestricted; about 10% each expected)";
+proc means data=ana.analytic_sga(where=(year=2017 and sga_all ne .)) noprint nway;
+  class sex oegest_comb;
+  var sga_all lga_all;
+  output out=_refchk(drop=_type_) mean=p_sga p_lga n=n;
+run;
+proc print data=_refchk noobs; format p_sga p_lga percent8.1 n comma10.; run;
+title2;
+
+title "Check: records with implausible birthweight for gestational age (|z| > 5)";
+proc freq data=ana.analytic_sga;
+  where z_implaus = 1;
+  tables oegest_comb / nocum;
+run;
+proc means data=ana.analytic_sga(where=(z_implaus = 1)) n mean min p50 max maxdec=1;
+  class sex;
+  var oegest_comb dbwt bw_z;
+run;
+
 title "Checks: outcomes (GDM about 7-9%, SGA about 10.7%, LGA about 9-10%)";
 proc freq data=ana.analytic_sga;
-  tables gdm primary_cs htn_disorder ptb sga lga / missing;
+  tables gdm primary_cs htn_disorder htn_any ptb sga lga sga_all lga_all / missing;
 run;
 
 title "Check: GDM reporting flag by year (1 = reporting; ideally all 1)";

@@ -42,10 +42,10 @@ proc printto log="&outdir/05_adjusted_and_subgroups.log" new; run;
           race/ethnicity and nativity)
 ==========================================================================*/
 data mb / view=mb;
-  set ana.allyears(keep=dplural mager mracehisp mbstate_rec bmi bmi_r meduc
-                        pay_rec lbo_rec rf_ghype rf_ehype rf_pdiab rf_gdiab
+  set ana.allyears(keep=restatus dplural mager mracehisp mbstate_rec bmi bmi_r meduc
+                        pay_rec lbo_rec rf_ghype rf_ehype rf_phype rf_pdiab rf_gdiab
                         oegest_comb rdmeth_rec year);
-  where dplural = 1 and 12 <= mager <= 50
+  where restatus in (1,2,3) and dplural = 1 and 12 <= mager <= 50
         and mracehisp in (1,2,3,4,5,6,7) and mbstate_rec in (1,2);
   length pop $8;
   pop     = ifc(mracehisp = 4, 'Asian', 'NonAsian');
@@ -58,7 +58,9 @@ data mb / view=mb;
   if 1 <= pay_rec <= 4 then medicaid = (pay_rec = 1);
   if 1 <= lbo_rec <= 8 then nullip   = (lbo_rec = 1);
 
-  if upcase(rf_ghype) = 'Y' or upcase(rf_ehype) = 'Y' then htn_disorder = 1;
+  /* new-onset hypertensive disorders; chronic hypertension not at risk (as in 01) */
+  if upcase(rf_phype) = 'Y' then htn_disorder = .;
+  else if upcase(rf_ghype) = 'Y' or upcase(rf_ehype) = 'Y' then htn_disorder = 1;
   else if upcase(rf_ghype) = 'N' and upcase(rf_ehype) = 'N' then htn_disorder = 0;
   if upcase(rf_pdiab) ne 'Y' then do;
     if upcase(rf_gdiab) = 'Y' then gdm = 1;
