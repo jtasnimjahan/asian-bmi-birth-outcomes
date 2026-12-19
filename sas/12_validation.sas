@@ -116,6 +116,15 @@ title "Development-sample knots (kg/m2)";
 proc print data=knots noobs; run;
 title;
 
+/* FULL split knots must equal the primary knots used in 03 and 04 */
+%include "&codedir/_knots.sas";
+%getknots(ana.analytic_sga)
+proc sql noprint;
+  select max(abs(k5-&k1), abs(k27_5-&k2), abs(k50-&k3), abs(k72_5-&k4), abs(k95-&k5))
+    into :kdiff trimmed from knots where split = 'FULL';
+quit;
+%assert(&kdiff < 1e-9, FULL-split knots equal the primary knots (max difference &kdiff))
+
 /* spline basis with each split's own development knots */
 data cnt2;
   merge cnt knots;
@@ -151,7 +160,7 @@ proc sort data=pred; by split outcome pop part; run;
 
 /*--------------------------------------------------------------------------
   3. AUC (grouped data; ties in predicted risk count one half) with
-     Hanley-McNeil 95% CI, and calibration in each part
+     DeLong 95% CI (as in 04), and calibration in each part
 --------------------------------------------------------------------------*/
 proc sql;
   create table rocg as
@@ -175,10 +184,12 @@ proc iml;
   finish;
 
   /* known examples: perfect separation 1, ties 0.5, reversed 0 */
-  run delong({0,1}, {1,0}, t1, e1);
-  run delong({1,1}, {1,1}, t2, e2);
-  run delong({1,0}, {0,1}, t3, e3);
-  ok = (abs(t1-1) < 1e-12) & (abs(t2-0.5) < 1e-12) & (abs(t3) < 1e-12);
+  /* at least two cases and two non-cases each, so the variance is defined */
+  run delong({0,2}, {2,0}, t1, e1);
+  run delong({2,2}, {2,2}, t2, e2);
+  run delong({2,0}, {0,2}, t3, e3);
+  ok = (abs(t1-1) < 1e-12) & (abs(t2-0.5) < 1e-12) & (abs(t3) < 1e-12)
+       & (e1 = 0) & (abs(e2 - sqrt(1/24)) < 1e-12) & (e3 = 0);
   call symputx('delong_ok', ok);
 
   use rocg;
@@ -204,7 +215,7 @@ proc iml;
   close aucs;
 quit;
 
-%assert(&delong_ok = 1, DeLong module gives AUC 1 / 0.5 / 0 on the known examples)
+%assert(&delong_ok = 1, DeLong module gives AUC 1 / 0.5 / 0 and SE 0 / 0.204 / 0 on the known examples)
 
 /* FULL fit must reproduce the AUCs of 04 */
 proc import datafile="&outdir/auc.csv" out=auc04 dbms=csv replace; guessingrows=max; run;
@@ -247,6 +258,7 @@ proc sort data=citl;   by split outcome pop; run;
 data valid;
   merge a_dev a_val cslope citl;
   by split outcome pop;
+  if split ne 'FULL';            /* FULL was only the check against 04 */
 run;
 
 title "Spline risk model of BMI: apparent (development) vs validation AUC; calibration in validation";

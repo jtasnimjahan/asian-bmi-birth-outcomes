@@ -89,16 +89,8 @@ proc printto log="&outdir/03_risk_matched_bmi&rmb_tag..log" new; run;
 /*============================================================================
   1. Knots (all records)
 ============================================================================*/
-proc univariate data=&rmb_in noprint;
-  var bmi;
-  output out=_k pctlpts=5 27.5 50 72.5 95 pctlpre=k;
-run;
-data _null_;
-  set _k;
-  call symputx('k1', k5);    call symputx('k2', k27_5); call symputx('k3', k50);
-  call symputx('k4', k72_5); call symputx('k5', k95);
-run;
-%put NOTE: knots &k1 &k2 &k3 &k4 &k5;
+%include "&codedir/_knots.sas";
+%getknots(&rmb_in)
 
 
 /*============================================================================
