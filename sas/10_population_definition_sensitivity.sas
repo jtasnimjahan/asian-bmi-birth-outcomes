@@ -47,6 +47,12 @@ libname ana "&datadir";
 proc printto log="&outdir/10_population_definition_sensitivity.log" new; run;
 %put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
 
+/* start from an empty WORK library (data sets and views only; compiled
+   macros are kept), so nothing left by an earlier script in the same session
+   can collide with, or be mistaken for, this script's own work files */
+proc datasets lib=work kill nolist memtype=(data view); quit;
+
+
 %let outs = gdm htn_disorder primary_cs ptb sga lga;
 
 /*--------------------------------------------------------------------------
@@ -94,7 +100,7 @@ run;
 title "Check: records by version and population (outcome = gdm)";
 proc sql;
   select version, pop, sum(n) as n format=comma12.
-  from cnt where outcome = 'gdm' or (version =: 'Z' and outcome = 'sga')
+  from cnt where outcome = 'gdm' or (substr(version, 1, 1) = 'Z' and outcome = 'sga')
   group by version, pop;
 quit;
 title;

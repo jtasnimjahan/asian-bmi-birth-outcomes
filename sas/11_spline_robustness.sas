@@ -36,6 +36,12 @@ libname ana "&datadir";
 proc printto log="&outdir/11_spline_robustness.log" new; run;
 %put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
 
+/* start from an empty WORK library (data sets and views only; compiled
+   macros are kept), so nothing left by an earlier script in the same session
+   can collide with, or be mistaken for, this script's own work files */
+proc datasets lib=work kill nolist memtype=(data view); quit;
+
+
 %let outs  = gdm htn_disorder primary_cs ptb lga sga;
 %let nsim  = 10000;
 %let seed  = 20261218;      /* differs from 03 (20261215) */
