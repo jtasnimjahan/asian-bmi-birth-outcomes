@@ -2,13 +2,14 @@
 
 Changes since release `v1.0` (code for the November 2026 submission) that affect previously reported estimates. Values before and after are as printed by the SAS scripts.
 
-## Documentation updates after v3.0 (December 2026)
+## v3.0.1 (December 2026)
 
-No analysis, estimate or output changed.
+Documentation and code-comment corrections to v3.0. No analysis code, statistical method, dataset, estimate or output changed; v3.0 and all earlier releases are unchanged.
 
 - `docs/v2.1_vs_v3.0_all_estimates.csv` is now in the repository (exception added to `.gitignore`).
 - Check headings in `01`, `04` and `09` no longer quote expected values from v2.1; the printed output shows the values.
 - `docs/v3_audit_report.md` rewritten as a formal audit record with the release status; unsupported statements removed from this changelog and the documentation; eclampsia non-reporting among non-Asian records at risk corrected to 2.3%.
+- Supplementary tables renumbered by order of first citation in the manuscript (eTables 1–14, eFigure 1). The CSV-to-table map in `README.md`, the eFigure legend in `docs/figure_legends.md` and comments in `r/figures.R` use the new numbers. Old to new: 1→1, 2→3, 3→5, 4→6, 5→10, 6→11, 7→14, 8→9, 9→2, 10→12, 11→8, 12→13, 13→4, 14→7.
 
 ## v3.0 (December 2026)
 
