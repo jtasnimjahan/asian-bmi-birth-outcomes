@@ -382,15 +382,12 @@ run;
 /* Reconciliation: each step equals the previous step minus its exclusion;
    Asian + non-Asian = analytic sample; White is a subset of non-Asian; the
    counts derived from ana.allyears equal those in ana.analytic_sga. */
-data _null_;
-  ok = 1;
-  if &n_asian + &n_nonasian ne &n_analytic then ok = 0;
-  if &n_white > &n_nonasian then ok = 0;
-  if &n_sga ne &n_analytic or &n_sga_asian ne &n_asian
-     or &n_sga_nonasian ne &n_nonasian or &n_sga_white ne &n_white then ok = 0;
-  if ok then put 'NOTE: Figure 1 flow counts reconcile with each other and with ANA.ANALYTIC_SGA.';
-  else put 'WARNING: Figure 1 flow counts do not reconcile. Check 01 and 07.';
-run;
+%include "&codedir/_assert.sas";
+%assert(&n_asian + &n_nonasian = &n_analytic, Figure 1: Asian + non-Asian = analytic sample)
+%assert(&n_white <= &n_nonasian, Figure 1: White mothers are a subset of non-Asian mothers)
+%assert(&n_sga = &n_analytic and &n_sga_asian = &n_asian and &n_sga_nonasian = &n_nonasian
+        and &n_sga_white = &n_white, Figure 1 counts equal those in ANA.ANALYTIC_SGA)
+%assert(&n_analytic = 27962128 and &n_asian = 1756026, Figure 1 analytic counts are the expected resident-only counts)
 
 title "Figure 1. Flow of birth records (reconciled)";
 proc print data=fig.fig1_flow noobs; run;

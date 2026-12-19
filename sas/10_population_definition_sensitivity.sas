@@ -21,8 +21,16 @@
 ***                (excludes Hispanic Asian and multiracial Asian mothers)
 ***             Z  SGA and LGA without the |z| > 5 plausibility rule
 ***                (other outcomes as in P)
+***           Risk-matched BMI (03_risk_matched_bmi.sas, rerun unchanged) is
+***           also re-estimated for versions R and S.
+***           Check: the 2x2 classification counts of version P, built here
+***           with a data step and PROC MEANS, must equal exactly those built
+***           independently by 04_classification_auc.sas with PROC SQL
+***           (classification_cells.csv); the run stops if they differ.
+*** Requires: 04_classification_auc.sas run first (same output folder).
 *** Input   : ana.analytic_sga, ana.foreign_sga (from 01)
 *** Produces: sens_contrasts.csv, sens_classification.csv,
+***           risk_matched_bmi_allbirths.csv, risk_matched_bmi_noasiancomp.csv,
 ***           10_population_definition_sensitivity.log
 *** Software: SAS 9.4M5 or later
 ******************************************************************************/
@@ -34,6 +42,7 @@ options nocenter ls=200 ps=max;
 %if not %symexist(datadir) %then %do; %let datadir = /path/to/your/data;   %end;
 %if not %symexist(outdir)  %then %do; %let outdir  = /path/to/your/output; %end;
 libname ana "&datadir";
+%include "&codedir/_assert.sas";
 
 proc printto log="&outdir/10_population_definition_sensitivity.log" new; run;
 %put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
@@ -171,8 +180,52 @@ proc print data=cls2 noobs;
 run;
 title;
 
+/*--------------------------------------------------------------------------
+  4. Independent check against 04: exact agreement of the 2x2 counts
+     (version P, five outcomes in 04, Asian and non-Asian)
+--------------------------------------------------------------------------*/
+proc import datafile="&outdir/classification_cells.csv" out=cells04 dbms=csv replace;
+  guessingrows=max;
+run;
+data exp04(keep=outcome pop cutoff tp04 fp04 fn04 tn04);
+  set cells04;
+  where pop in ('Asian','NonAsian');
+  length cutoff $4;
+  cutoff = '>=23'; tp04 = a2 + a3; fn04 = a1;      fp04 = d2 + d3; tn04 = d1;      output;
+  cutoff = '>=25'; tp04 = a3;      fn04 = a1 + a2; fp04 = d3;      tn04 = d1 + d2; output;
+run;
+proc sql noprint;
+  create table cmp04 as
+  select e.outcome, e.pop, e.cutoff, e.tp04, c.tp, e.fp04, c.fp, e.fn04, c.fn, e.tn04, c.tn,
+         abs(e.tp04-c.tp) + abs(e.fp04-c.fp) + abs(e.fn04-c.fn) + abs(e.tn04-c.tn) as absdiff
+  from exp04 as e left join cls2(where=(version='P Primary')) as c
+       on e.outcome = c.outcome and e.pop = c.pop and e.cutoff = c.cutoff;
+  select count(*), sum(absdiff), nmiss(absdiff) into :n_cmp trimmed, :sum_diff trimmed, :n_miss trimmed
+  from cmp04;
+quit;
+title "Check: 2x2 counts here (data step) vs 04 (PROC SQL); absdiff must be 0 in every row";
+proc print data=cmp04 noobs; format tp04--tn comma12.; run;
+title;
+%assert(&n_cmp = 20 and &n_miss = 0 and &sum_diff = 0,
+        classification counts agree exactly with 04 (20 rows; total absolute difference &sum_diff))
+
 proc export data=contr outfile="&outdir/sens_contrasts.csv"      dbms=csv replace; run;
 proc export data=cls2  outfile="&outdir/sens_classification.csv" dbms=csv replace; run;
 
+/*--------------------------------------------------------------------------
+  5. Risk-matched BMI for versions R and S: 03 rerun unchanged on the
+     alternative population (its own log and CSV, tagged)
+--------------------------------------------------------------------------*/
+data allbirths / view=allbirths;
+  set ana.analytic_sga ana.foreign_sga;
+run;
+
+%let rmb_in = work.allbirths; %let rmb_comp = 1;            %let rmb_tag = _allbirths;
+%include "&codedir/03_risk_matched_bmi.sas";
+%let rmb_in = ana.analytic_sga; %let rmb_comp = anyasian = 0; %let rmb_tag = _noasiancomp;
+%include "&codedir/03_risk_matched_bmi.sas";
+%symdel rmb_in rmb_comp rmb_tag;
+
+proc printto log="&outdir/10_population_definition_sensitivity.log"; run;   /* append */
 %put NOTE: Run finished %sysfunc(datetime(), datetime20.);
 proc printto; run;

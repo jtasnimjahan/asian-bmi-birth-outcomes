@@ -58,11 +58,12 @@ data mb / view=mb;
   if 1 <= pay_rec <= 4 then medicaid = (pay_rec = 1);
   if 1 <= lbo_rec <= 8 then nullip   = (lbo_rec = 1);
 
-  /* new-onset hypertensive disorders; chronic hypertension not at risk (as in 01) */
-  if upcase(rf_phype) = 'Y' then htn_disorder = .;
+  /* new-onset hypertensive disorders; requires confirmed absence of chronic
+     hypertension (as in 01) */
+  if upcase(rf_phype) ne 'N' then htn_disorder = .;
   else if upcase(rf_ghype) = 'Y' or upcase(rf_ehype) = 'Y' then htn_disorder = 1;
   else if upcase(rf_ghype) = 'N' and upcase(rf_ehype) = 'N' then htn_disorder = 0;
-  if upcase(rf_pdiab) ne 'Y' then do;
+  if upcase(rf_pdiab) = 'N' then do;   /* confirmed absence, as in 01 */
     if upcase(rf_gdiab) = 'Y' then gdm = 1;
     else if upcase(rf_gdiab) = 'N' then gdm = 0;
   end;

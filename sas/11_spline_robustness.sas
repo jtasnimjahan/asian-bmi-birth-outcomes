@@ -179,10 +179,14 @@ proc iml;
   finish;
 
   spec = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"; outcome = "xxxxxxxxxxxx"; comparator = "xxxxxxxx";
-  ref_bmi = 0; n_int = 0; int1 = 0; int2 = 0; closest_pts = 0; closest_bmi = 0;
-  lo1 = 0; hi1 = 0; pct_none = 0; pct_one = 0; pct_multi = 0;
-  create &outds var {spec outcome comparator ref_bmi n_int int1 int2
-                     closest_pts closest_bmi lo1 hi1 pct_none pct_one pct_multi};
+  ref_bmi = 0; n_int = 0; int1 = 0; int2 = 0; int3 = 0; int4 = 0;
+  closest_pts = 0; closest_bmi = 0;
+  lo1 = 0; hi1 = 0; lo2 = 0; hi2 = 0; lo3 = 0; hi3 = 0; lo4 = 0; hi4 = 0;
+  pct_ge1 = 0; pct_ge2 = 0; pct_ge3 = 0; pct_ge4 = 0;
+  pct_none = 0; pct_one = 0; pct_multi = 0; pct_gtK = 0;
+  create &outds var {spec outcome comparator ref_bmi n_int int1 int2 int3 int4
+                     closest_pts closest_bmi lo1 hi1 lo2 hi2 lo3 hi3 lo4 hi4
+                     pct_ge1 pct_ge2 pct_ge3 pct_ge4 pct_none pct_one pct_multi pct_gtK};
 
   outs  = {"gdm" "htn_disorder" "primary_cs" "ptb" "lga" "sga"};
   comps = {"NonAsian" "White"};
@@ -211,11 +215,13 @@ proc iml;
         rref = logistic(xr * bC`);
         pt = xings(pA, rref, b, K);
         outcome = o; comparator = c; ref_bmi = refs[jr];
-        n_int = pt[1]; int1 = pt[2]; int2 = pt[3];
+        n_int = pt[1]; int1 = pt[2]; int2 = pt[3]; int3 = pt[4]; int4 = pt[5];
+        if n_int > K then print "WARNING: more than 4 intersections; only the first 4 are stored" o c;
         dd = abs(pA - rref); m = dd[><];
         im = loc(dd = m);
         closest_pts = 100*m; closest_bmi = b[im[1]];
-        lo1 = .; hi1 = .; pct_none = .; pct_one = .; pct_multi = .;
+        LH = j(4, 2, .); PG = j(4, 1, .);
+        pct_none = .; pct_one = .; pct_multi = .; pct_gtK = .;
         if &sim then do;
           S = j(&nsim, 1 + K, .);
           do s_ = 1 to &nsim;
@@ -224,11 +230,20 @@ proc iml;
           pct_none  = 100 * sum(S[,1] = 0)  / &nsim;
           pct_one   = 100 * sum(S[,1] = 1)  / &nsim;
           pct_multi = 100 * sum(S[,1] >= 2) / &nsim;
-          ix = loc(S[,1] >= 1);
-          if ncol(ix) >= 40 then do;
-            call qntl(qq, S[ix, 2], {0.025 0.975}); lo1 = qq[1]; hi1 = qq[2];
+          pct_gtK   = 100 * sum(S[,1] > K)  / &nsim;
+          /* every intersection q: share of draws with at least q intersections,
+             and the 2.5th-97.5th percentiles of the q-th among those draws */
+          do q = 1 to K;
+            ix = loc(S[,1] >= q);
+            PG[q] = 100 * ncol(ix) / &nsim;
+            if ncol(ix) >= 40 then do;
+              call qntl(qq, S[ix, 1+q], {0.025 0.975}); LH[q,] = qq`;
+            end;
           end;
         end;
+        lo1 = LH[1,1]; hi1 = LH[1,2]; lo2 = LH[2,1]; hi2 = LH[2,2];
+        lo3 = LH[3,1]; hi3 = LH[3,2]; lo4 = LH[4,1]; hi4 = LH[4,2];
+        pct_ge1 = PG[1]; pct_ge2 = PG[2]; pct_ge3 = PG[3]; pct_ge4 = PG[4];
         append;
       end;
     end;
@@ -252,14 +267,15 @@ title "Spline robustness: first intersection (int1), second (int2) and closest a
 title2 "(closest_pts = smallest |Asian - reference| risk in % points; near 0 with n_int = 0 would mean a possible touching crossing)";
 proc print data=robust noobs;
   by spec notsorted;
-  var outcome comparator ref_bmi n_int int1 int2 closest_pts closest_bmi;
-  format int1 int2 closest_bmi 6.2 closest_pts 7.3;
+  var outcome comparator ref_bmi n_int int1 int2 int3 int4 closest_pts closest_bmi;
+  format int1 int2 int3 int4 closest_bmi 6.2 closest_pts 7.3;
 run;
 
 title "Simulation stability: primary model, &nsim draws, seed &seed (compare with 03: 2,000 draws)";
 proc print data=rC noobs;
-  var outcome comparator ref_bmi n_int int1 lo1 hi1 pct_none pct_one pct_multi;
-  format int1 lo1 hi1 6.2 pct_none pct_one pct_multi 6.2;
+  var outcome comparator ref_bmi n_int int1 lo1 hi1 int2 lo2 hi2 int3 int4
+      pct_ge1 pct_ge2 pct_ge3 pct_ge4 pct_none pct_one pct_multi pct_gtK;
+  format int1-int4 lo1 hi1 lo2 hi2 6.2 pct_: 6.2;
 run;
 title;
 

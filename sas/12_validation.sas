@@ -27,7 +27,12 @@
 ***                non-Asian cut-off of 25 in validation.
 ***             3. Fixed cut-offs 23 and 25: sensitivity, specificity and share
 ***                flagged in each part (stability over time).
-***           AUC CIs use the Hanley-McNeil standard error (grouped data).
+***           AUC with DeLong 95% CI computed on grouped data (same method as
+***           04_classification_auc.sas). Check: a FULL "split" fits the model
+***           in all records; its AUCs must equal those of 04 (auc.csv), and
+***           the DeLong module is tested on examples with known AUC; the run
+***           stops if either check fails.
+*** Requires: 04_classification_auc.sas run first (same output folder).
 ***           This is internal validation within NVSS, not external validation.
 *** Input   : ana.analytic_sga (from 01)
 *** Produces: validation_auc_calibration.csv, validation_calibration_deciles.csv,
@@ -43,6 +48,7 @@ options nocenter ls=200 ps=max;
 %if not %symexist(datadir) %then %do; %let datadir = /path/to/your/data;   %end;
 %if not %symexist(outdir)  %then %do; %let outdir  = /path/to/your/output; %end;
 libname ana "&datadir";
+%include "&codedir/_assert.sas";
 
 proc printto log="&outdir/12_validation.log" new; run;
 %put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
@@ -62,6 +68,7 @@ data v / view=v;
   u = rand('uniform');
   split = 'RANDOM';   part = ifc(u < 0.5, 'DEV', 'VAL');        output;
   split = 'TEMPORAL'; part = ifc(year <= 2021, 'DEV', 'VAL');   output;
+  split = 'FULL';     part = 'DEV';                              output;  /* check vs 04 */
   drop u;
 run;
 
@@ -146,42 +153,77 @@ proc sort data=pred; by split outcome pop part; run;
   3. AUC (grouped data; ties in predicted risk count one half) with
      Hanley-McNeil 95% CI, and calibration in each part
 --------------------------------------------------------------------------*/
+proc sql;
+  create table rocg as
+  select split, outcome, pop, part, p, sum(events) as ncase, sum(n-events) as nnon
+  from pred
+  group by split, outcome, pop, part, p
+  order by split, outcome, pop, part, p;
+quit;
+
 proc iml;
-  use pred;
-    read all var {split outcome pop part} into G;
-    read all var {p events n} into M;
-  close pred;
-  key = G[,1] + "|" + G[,2] + "|" + G[,3] + "|" + G[,4];
-  u = unique(key);
+  /* DeLong AUC and SE from case and non-case counts sorted by ascending
+     predicted risk (as in 04; arguments are local to the module) */
+  start delong(cs, ns, auc, se);
+    Nc = sum(cs); Nn = sum(ns);
+    v10 = (cusum(ns) - ns + 0.5#ns) / Nn;
+    v01 = (Nc - cusum(cs) + 0.5#cs) / Nc;
+    auc = sum(cs#v10) / Nc;
+    s10 = sum(cs#(v10-auc)##2) / (Nc-1);
+    s01 = sum(ns#(v01-auc)##2) / (Nn-1);
+    se  = sqrt(s10/Nc + s01/Nn);
+  finish;
+
+  /* known examples: perfect separation 1, ties 0.5, reversed 0 */
+  run delong({0,1}, {1,0}, t1, e1);
+  run delong({1,1}, {1,1}, t2, e2);
+  run delong({1,0}, {0,1}, t3, e3);
+  ok = (abs(t1-1) < 1e-12) & (abs(t2-0.5) < 1e-12) & (abs(t3) < 1e-12);
+  call symputx('delong_ok', ok);
+
+  use rocg;
+    read all var {split outcome pop part} into GK;
+    read all var {ncase nnon} into CN;
+    read all var {p} into PH;
+  close rocg;
+  key = GK[,1] + "|" + GK[,2] + "|" + GK[,3] + "|" + GK[,4];
+  ukeys = unique(key);
   split = "xxxxxxxx"; outcome = "xxxxxxxxxxxx"; pop = "xxxxxxxx"; part = "xxx";
-  auc = 0; auc_lo = 0; auc_hi = 0; cases = 0; noncases = 0;
-  obs_risk = 0; mean_pred = 0;
+  auc = 0; auc_lo = 0; auc_hi = 0; cases = 0; noncases = 0; obs_risk = 0; mean_pred = 0;
   create aucs var {split outcome pop part cases noncases auc auc_lo auc_hi obs_risk mean_pred};
-  do i = 1 to ncol(u);
-    r = loc(key = u[i]);
-    pp = M[r,1]; a = M[r,2]; d = M[r,3] - M[r,2];
-    /* collapse equal predicted risks */
-    up = unique(pp)`;
-    A = j(nrow(up),1,0); D = A;
-    do q = 1 to nrow(up);
-      w = loc(pp = up[q]); A[q] = sum(a[w]); D[q] = sum(d[w]);
-    end;
-    call sortndx(ix, up, 1); A = A[ix]; D = D[ix];
-    nA = sum(A); nD = sum(D);
-    cumD = cusum(D) - D;                 /* non-cases with lower risk */
-    aucv = sum(A # (cumD + 0.5*D)) / (nA*nD);
-    q1 = aucv/(2-aucv); q2 = 2*aucv##2/(1+aucv);
-    se = sqrt((aucv*(1-aucv) + (nA-1)*(q1-aucv##2) + (nD-1)*(q2-aucv##2)) / (nA*nD));
-    split = G[r[1],1]; outcome = G[r[1],2]; pop = G[r[1],3]; part = G[r[1],4];
-    cases = nA; noncases = nD; auc = aucv; auc_lo = aucv - 1.959964*se; auc_hi = aucv + 1.959964*se;
-    obs_risk = 100*nA/(nA+nD); mean_pred = 100*sum(pp # M[r,3]) / sum(M[r,3]);
+  do i = 1 to ncol(ukeys);
+    r = loc(key = ukeys[i]);                 /* already sorted by p (SQL) */
+    run delong(CN[r,1], CN[r,2], av, sv);
+    split = GK[r[1],1]; outcome = GK[r[1],2]; pop = GK[r[1],3]; part = GK[r[1],4];
+    cases = sum(CN[r,1]); noncases = sum(CN[r,2]);
+    auc = av; auc_lo = av - 1.959964*sv; auc_hi = av + 1.959964*sv;
+    obs_risk = 100*cases/(cases+noncases);
+    mean_pred = 100*sum(PH[r] # (CN[r,1]+CN[r,2])) / (cases+noncases);
     append;
   end;
   close aucs;
 quit;
 
+%assert(&delong_ok = 1, DeLong module gives AUC 1 / 0.5 / 0 on the known examples)
+
+/* FULL fit must reproduce the AUCs of 04 */
+proc import datafile="&outdir/auc.csv" out=auc04 dbms=csv replace; guessingrows=max; run;
+proc sql noprint;
+  create table cmpauc as
+  select a.outcome, a.pop, a.auc as auc12, b.auc as auc04, abs(a.auc - b.auc) as diff
+  from aucs(where=(split='FULL')) as a left join auc04 as b
+       on a.outcome = b.outcome and a.pop = b.grp;
+  select count(*), max(diff), nmiss(diff) into :n_auc trimmed, :max_diff trimmed, :miss_auc trimmed
+  from cmpauc;
+quit;
+title "Check: AUC refitted in all records here vs 04 (diff must be about 0)";
+proc print data=cmpauc noobs; format auc12 auc04 8.5 diff e10.; run;
+title;
+%assert(&n_auc = 10 and &miss_auc = 0 and &max_diff < 1e-6,
+        AUCs from the FULL refit equal those of 04 (max difference &max_diff))
+
 /* calibration slope and calibration-in-the-large, validation part only */
-data predv; set pred(where=(part='VAL')); lp_off = lp; run;
+data predv; set pred(where=(part='VAL' and split ne 'FULL')); lp_off = lp; run;
 proc logistic data=predv outest=cslope(keep=split outcome pop lp rename=(lp=cal_slope)) noprint;
   by split outcome pop;
   model events/n = lp;
@@ -280,7 +322,7 @@ proc iml;
     refd = perf(M[rNd,1], M[rNd,2], M[rNd,3], 250);
     refv = perf(M[rNv,1], M[rNv,2], M[rNv,3], 250);
     S = j(ncol(grid), 3, .);
-    do g = 1 to ncol(grid); S[g,] = perf(M[rAd,1], M[rAd,2], M[rAd,3], grid[g]); end;
+    do gi = 1 to ncol(grid); S[gi,] = perf(M[rAd,1], M[rAd,2], M[rAd,3], grid[gi]); end;
     do mm = 1 to 2;
       if mm = 1 then do; method = "Sensitivity-matched"; d = abs(S[,1] - refd[1]); end;
       else           do; method = "Proportion-matched";  d = abs(S[,3] - refd[3]); end;
@@ -315,6 +357,7 @@ quit;
 
 title "Fixed cut-offs 23 and 25 in each part (stability check; not fitted)";
 proc print data=fixd(where=(split='TEMPORAL')) noobs; run;
+data fixd; set fixd(where=(split ne 'FULL')); run;
 title;
 
 proc export data=valid   outfile="&outdir/validation_auc_calibration.csv"     dbms=csv replace; run;

@@ -133,11 +133,12 @@ data mp0;
         and mracehisp in (1,2,3,4,5,6,7) and mbstate_rec in (1,2)
         and not (13.0 <= bmi <= 69.9 and bmi_r ne 9);
 
-  /* new-onset hypertensive disorders; chronic hypertension not at risk (as in 01) */
-  if upcase(rf_phype) = 'Y' then htn_disorder = .;
+  /* new-onset hypertensive disorders; requires confirmed absence of chronic
+     hypertension (as in 01) */
+  if upcase(rf_phype) ne 'N' then htn_disorder = .;
   else if upcase(rf_ghype) = 'Y' or upcase(rf_ehype) = 'Y' then htn_disorder = 1;
   else if upcase(rf_ghype) = 'N' and upcase(rf_ehype) = 'N' then htn_disorder = 0;
-  if upcase(rf_pdiab) ne 'Y' then do;
+  if upcase(rf_pdiab) = 'N' then do;   /* confirmed absence, as in 01 */
     if upcase(rf_gdiab) = 'Y' then gdm = 1;
     else if upcase(rf_gdiab) = 'N' then gdm = 0;
   end;

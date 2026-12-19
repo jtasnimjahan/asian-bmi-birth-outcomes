@@ -42,7 +42,7 @@ proc printto log="&outdir/08_htn_sensitivity.log" new; run;
 --------------------------------------------------------------------------*/
 data h / view=h;
   set ana.analytic_sga(keep=asian raceeth bmi year htn_disorder htn_any
-                            rf_ghype chronic_htn f_rf_eclamp);
+                            rf_ghype rf_phype f_rf_eclamp);
   length version $44 pop $8 bmicat $8;
   if      bmi < 23 then bmicat = '1 <23';
   else if bmi < 25 then bmicat = '2 23-<25';
@@ -50,7 +50,7 @@ data h / view=h;
   else                  bmicat = '4 >=30';
 
   /* D: gestational hypertension alone, mothers without chronic hypertension */
-  if      chronic_htn = 1 then ghtn = .;
+  if      upcase(rf_phype) ne 'N' then ghtn = .;
   else if upcase(rf_ghype) = 'Y' then ghtn = 1;
   else if upcase(rf_ghype) = 'N' then ghtn = 0;
   else ghtn = .;

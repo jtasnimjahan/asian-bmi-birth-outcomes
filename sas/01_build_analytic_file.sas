@@ -26,6 +26,8 @@ libname ana "&datadir";               /* SAS datasets (from 01)              */
 %if not %symexist(rawdir) %then %do; %let rawdir = /path/to/nvss/files; %end;
 %let raw = &rawdir;                   /* folder with the raw NVSS .txt files */
 
+%include "&codedir/_assert.sas";      /* hard validation checks */
+
 /* keep the full log for this run */
 proc printto log="&outdir/01_build_analytic_file.log" new; run;
 %put NOTE: Run started %sysfunc(datetime(), datetime20.), SAS &sysvlong;
@@ -122,13 +124,14 @@ title;
 title "Check: RESTATUS codes (only 1-4 expected; any other code is an error)";
 proc freq data=ana.allyears; tables year*restatus / norow nocol nopercent missing; run;
 title;
-data _null_;
-  set ana.allyears(keep=restatus);
-  if restatus not in (1,2,3,4) then do;
-    put 'WARNING: unexpected RESTATUS value ' restatus=;
-    stop;
-  end;
-run;
+proc sql noprint;
+  select count(*), sum(restatus not in (1,2,3,4)), sum(restatus = 4)
+    into :n_all trimmed, :n_badres trimmed, :n_foreign trimmed
+  from ana.allyears;
+quit;
+%assert(&n_badres = 0, RESTATUS has only codes 1-4 (unexpected codes: &n_badres))
+%assert(&n_all = 29950846, all birth records = 29950846 (found &n_all))
+%assert(&n_foreign = 68505, births to foreign residents = 68505 (found &n_foreign))
 
 data step0 foreign0;
   set ana.allyears;
@@ -171,6 +174,22 @@ proc sql;
   union all select "Foreign residents, same exclusions (sensitivity)", count(*) from foreign_pooled;
 quit;
 title;
+
+proc sql noprint;
+  select count(*) into :n_res     trimmed from step0;
+  select count(*) into :n_single  trimmed from step1;
+  select count(*) into :n_bmi     trimmed from step2;
+  select count(*), sum(mracehisp = 4), sum(mracehisp ne 4)
+    into :n_ana trimmed, :n_asian trimmed, :n_nonasian trimmed from analytic_pooled;
+  select count(*) into :n_forana  trimmed from foreign_pooled;
+quit;
+%assert(&n_res = 29882341, US-resident records = 29882341 (found &n_res))
+%assert(&n_ana = 27962128, resident analytic sample = 27962128 (found &n_ana))
+%assert(&n_asian = 1756026 and &n_nonasian = 26206102,
+        Asian = 1756026 and non-Asian = 26206102 (found &n_asian and &n_nonasian))
+%assert(&n_forana = 62025, foreign-resident records after the same exclusions = 62025 (found &n_forana))
+%assert(&n_res - &n_single > 0 and &n_single - &n_bmi > 0 and &n_bmi - &n_ana > 0,
+        every exclusion step removes records)
 
 /* one file for the derivations; split again by residence at the end */
 data analytic_pooled;
@@ -257,16 +276,19 @@ data ana.analytic_pooled;
      hypertension, so she is not at risk of the outcome as recorded and is
      excluded from this denominator (as pre-existing diabetes is for GDM).
      Superimposed preeclampsia cannot be identified. */
-  if upcase(rf_phype) = 'Y' then htn_disorder = .;
-  else htn_disorder = htn_any;
+  /* eligibility requires confirmed absence of chronic hypertension (N);
+     Y or unknown is not eligible */
+  if upcase(rf_phype) = 'N' then htn_disorder = htn_any;
+  else htn_disorder = .;
   chronic_htn = (upcase(rf_phype) = 'Y');
 
   /* eclampsia reported by the jurisdiction (flag 1); in non-reporting areas
      RF_EHYPE is coded N, which is not confirmed absence */
   ecl_reporting = (f_rf_eclamp = 1);
 
-  /* Gestational diabetes; women with pre-existing diabetes not at risk */
-  if      upcase(rf_pdiab) = 'Y' then gdm = .;
+  /* Gestational diabetes: eligibility requires confirmed absence of
+     prepregnancy diabetes (N); Y or unknown is not eligible */
+  if      upcase(rf_pdiab) ne 'N' then gdm = .;
   else if upcase(rf_gdiab) = 'Y' then gdm = 1;
   else if upcase(rf_gdiab) = 'N' then gdm = 0;
   else gdm = .;
@@ -381,14 +403,29 @@ proc sql;
     from ana.foreign_sga;
 quit;
 
-title "Check: reporting flags by residence, all records (GDM and eclampsia)";
-proc freq data=ana.allyears;
-  tables restatus*f_rf_gdiab restatus*f_rf_eclamp / norow nocol nopercent missing;
+/* Reporting flags (1 = item reported by the jurisdiction) against the
+   recorded value, residence, year and population. A flag of 0 with a
+   recorded Y or N means the value was filled in although the item is not
+   reported there; these records are listed and explained in the audit. */
+data flagv / view=flagv;
+  set ana.allyears(keep=year restatus mracehisp rf_pdiab rf_gdiab rf_phype rf_ghype rf_ehype
+                        f_rf_pdiab f_rf_gdiab f_rf_phyper f_rf_ghyper f_rf_eclamp);
+  length pop $8 res $9;
+  pop = ifc(mracehisp = 4, 'Asian', 'NonAsian');
+  res = ifc(restatus = 4, 'Foreign', 'USres');
 run;
-
-title "Check: eclampsia reporting flag by year, primary sample";
-proc freq data=ana.analytic_sga;
-  tables year*f_rf_eclamp / norow nocol nopercent missing;
+title "Check: reporting flag x recorded value x residence (all records)";
+proc freq data=flagv;
+  tables res*f_rf_pdiab*rf_pdiab res*f_rf_gdiab*rf_gdiab res*f_rf_phyper*rf_phype
+         res*f_rf_ghyper*rf_ghype res*f_rf_eclamp*rf_ehype / list missing;
+run;
+title "Check: reporting flag x recorded value by year (US residents)";
+proc freq data=flagv(where=(res='USres'));
+  tables year*f_rf_gdiab*rf_gdiab year*f_rf_eclamp*rf_ehype year*f_rf_phyper*rf_phype / list missing;
+run;
+title "Check: reporting flag x recorded value by population (US residents)";
+proc freq data=flagv(where=(res='USres'));
+  tables pop*f_rf_gdiab*rf_gdiab pop*f_rf_eclamp*rf_ehype pop*f_rf_phyper*rf_phype / list missing;
 run;
 
 title "Check: outcome status, primary sample (missing = not eligible or unknown)";
