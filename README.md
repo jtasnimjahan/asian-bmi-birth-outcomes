@@ -6,7 +6,7 @@ Analytic code for:
 
 The study uses US birth records to compare Asian and non-Asian mothers at identical prepregnancy BMI categories. It estimates absolute risks of gestational diabetes, hypertensive disorders of pregnancy, primary cesarean delivery, preterm birth, and small and large for gestational age; the BMI at which Asian risk matches the comparator's risk at BMI 25 and 30; and the classification performance of BMI cut-offs of 23 and 25 kg/m².
 
-**Manuscript status:** Revised manuscript in preparation. Earlier code is preserved as releases [`v1.0`](https://github.com/jtasnimjahan/asian-bmi-birth-outcomes/releases/tag/v1.0) (November 2026 submission), `v2.0` and `v2.1`.
+**Manuscript status:** Revised manuscript in preparation. Earlier code is preserved as releases [`v1.0`](https://github.com/jtasnimjahan/asian-bmi-birth-outcomes/releases/tag/v1.0) (November 2026 submission), `v2.0` and `v2.1`. Release `v3.0` (December 2026) restricts the analysis to births to US residents and adds the robustness, validation and denominator scripts (see `CHANGELOG.md`).
 
 ## Data
 

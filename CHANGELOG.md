@@ -2,7 +2,7 @@
 
 Changes since release `v1.0` (code for the November 2026 submission) that affect previously reported estimates. Values before and after are as printed by the SAS scripts.
 
-## v3.0 (December 2026; not yet released)
+## v3.0 (December 2026)
 
 Full rerun restricted to births to US residents, with revised outcome denominators, added robustness and validation analyses, and hard validation checks. All outputs were written to new folders; v1.0, v2.0 and v2.1 code, datasets and outputs are unchanged. Every v2.1 and v3.0 estimate is compared in `docs/v2.1_vs_v3.0_all_estimates.csv` (1,617 matched comparisons and 16 relabelled Table 1 rows), and the audit is in `docs/v3_audit_report.md`.
 
