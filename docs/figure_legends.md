@@ -1,6 +1,6 @@
 # Figure legends (draft, v3.0)
 
-The figure files contain no explanatory text. These legends go in the manuscript, below the figure citations, as AJOG MFM / Elsevier artwork guidance asks. Wording will be finalised in the manuscript revision.
+The figure files contain no explanatory text. These legends go in the manuscript. Wording will be finalised in the manuscript revision.
 
 **Figure 1. Flow of birth records, US natality data, 2016–2023.**
 NVSS, National Vital Statistics System. The unit of analysis is the birth record; repeated births to the same mother cannot be linked. Each outcome has its own denominator, which excludes records with the outcome not reported and, in addition: for gestational diabetes, prepregnancy diabetes present or not reported; for new-onset hypertensive disorder, chronic hypertension present or not reported; for primary cesarean, a prior or unknown previous cesarean; for small and large for gestational age, gestation outside 22–42 weeks or birthweight implausible for gestation (|z| > 5). Counts by outcome are in eTable [denominators].

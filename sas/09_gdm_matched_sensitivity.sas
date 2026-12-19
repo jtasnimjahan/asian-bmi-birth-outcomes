@@ -211,14 +211,14 @@ quit;
 /*--------------------------------------------------------------------------
   Part 3. Checks and output
 --------------------------------------------------------------------------*/
-title "Check: Asian at 23 should be sensitivity 66.97, flagged 52.51; at 25, 49.2 and 34.6";
+title "Validation of GDM classification at BMI cut-offs 23 and 25";
 proc print data=grid noobs;
   where round(cutoff, 0.1) in (23, 25);
   format sens--flagged 8.2;
 run;
 
 title "Matched cut-offs (95% CI, &nboot multinomial bootstrap draws)";
-title2 "Check: non-Asian >=25 sensitivity 78.21, flagged 57.25";
+title2 "Non-Asian reference: cut-off 25";
 proc print data=matched noobs; format estimate lo hi 8.2; run;
 title;
 

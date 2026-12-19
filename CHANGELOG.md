@@ -13,13 +13,13 @@ Full rerun restricted to births to US residents, with revised outcome denominato
 
 ### Outcome definitions (`01`, `05`, `06`)
 
-- **Hypertensive disorder:** now new-onset (gestational hypertension, preeclampsia or eclampsia) among births with chronic hypertension confirmed absent (RF_PHYPE = N). The v2.1 definition (all mothers) is kept as a sensitivity analysis (`08`, version E). Chronic hypertension is never coded together with gestational hypertension on the certificate, but some of these records have eclampsia recorded, so the exclusion removed mainly non-cases and a small number of eclampsia cases.
+- **Hypertensive disorder:** now new-onset (gestational hypertension, preeclampsia or eclampsia) among births with chronic hypertension confirmed absent (RF_PHYPE = N). The v2.1 definition (all mothers) is kept as a sensitivity analysis (`08`, version E). In these data, no record with chronic hypertension also had gestational hypertension or preeclampsia recorded, but 4,681 had eclampsia recorded, so the exclusion removed mainly non-cases and a small number of eclampsia cases.
   - Asian denominator 1,757,124 to 1,731,966; Asian risk 5.03% to 5.09%; non-Asian 8.23% to 8.42%.
   - Asian BMI 23–<25 vs non-Asian: RR 0.779 to 0.777 at the same BMI; 0.588 to 0.583 vs BMI 25–<30.
   - Specificity rose by up to 0.8 points, sensitivity changed by at most 0.017 points, and the largest risk-matched BMI change was 0.32 kg/m² (vs White mothers at BMI 30: 33.06 to 32.74).
 - **Gestational diabetes:** eligibility now requires prepregnancy diabetes confirmed absent (RF_PDIAB = N). Previously only RF_PDIAB = Y was excluded. Asian GDM denominator 1,737,282 to 1,735,204; risk unchanged at 13.92%.
 - **SGA/LGA:** birthweight implausible for gestation (|z| > 5 on the Aris reference; 16,866 records) set to missing. The unrestricted versions are kept (`sga_all`, `lga_all`) and analysed in `10`.
-- **Reporting flags** F_RF_PDIAB, F_RF_GDIAB, F_RF_PHYPER, F_RF_GHYPER and F_RF_ECLAMP (positions 319–323) are now read and audited. Among US residents only eclampsia has non-reporting areas: South Carolina and Tennessee 2016–2019, South Carolina 2020–2021 (663,991 records). This corrects the v2.1 statement (SC and TN in 2016, SC in 2021). In the primary analysis, as in all published natality tabulations, a record with gestational hypertension and eclampsia both coded N counts as a non-case whatever the eclampsia flag, so in non-reporting areas eclampsia not coded as gestational hypertension or preeclampsia would be missed and the composite outcome could be underestimated. Restricting to reporting areas (`08`, version C) gave the same results (RR 0.78 at the same BMI and 0.58 vs BMI 25–<30, as in the primary analysis).
+- **Reporting flags** F_RF_PDIAB, F_RF_GDIAB, F_RF_PHYPER, F_RF_GHYPER and F_RF_ECLAMP (positions 319–323) are now read and audited. Among US residents only eclampsia has non-reporting areas: South Carolina and Tennessee 2016–2019, South Carolina 2020–2021 (663,991 records). This corrects the v2.1 statement (SC and TN in 2016, SC in 2021). In the primary analysis, a record with gestational hypertension and eclampsia both coded N counts as a non-case whatever the eclampsia flag, so in non-reporting areas eclampsia not coded as gestational hypertension or preeclampsia would be missed and the composite outcome could be underestimated. Restricting to reporting areas (`08`, version C) gave the same results (RR 0.78 at the same BMI and 0.58 vs BMI 25–<30, as in the primary analysis).
 
 ### Effect on previously reported estimates
 
@@ -44,8 +44,8 @@ Changes are small. Across the 1,617 matched comparisons, the largest are: relati
 - **`r/figures.R`:**
   - Figure 1: residence box, and group boxes reading "Births to Asian mothers" and "Births to all other mothers".
   - Figure 2: a caption separating matches at comparator BMI 25 (shown) from BMI 30 (tables), and stating the supported range (17.3–38.4 kg/m²) within which matches were sought.
-- **Figure text:** explanatory notes and captions removed from all figure files (Figure 1 denominator note; Figure 2, Figure 3 and subgroup eFigure captions), as Elsevier asks for captions to be supplied separately. Their content is in the draft legends, `docs/figure_legends.md`.
-- **Spelling:** "cesarean" throughout (AJOG style).
+- **Figure text:** explanatory notes and captions removed from all figure files (Figure 1 denominator note; Figure 2, Figure 3 and subgroup eFigure captions). Their content is in the draft legends, `docs/figure_legends.md`.
+- **Spelling:** "cesarean" throughout (US spelling).
 
 ### Code review fixes made before the final run
 
