@@ -2,6 +2,10 @@
 
 Changes since release `v1.0` (code for the November 2026 submission) that affect previously reported estimates. Values before and after are as printed by the SAS scripts.
 
+## Unreleased
+
+- `docs/nvss_coding_verification.md`: notes that the 2020 User Guide lists Tennessee as not reporting eclampsia, whereas the 2020 file's reporting flag and CDC WONDER show Tennessee reporting in 2020; the flag (South Carolina 2016–2021, Tennessee 2016–2019) is the source used. Documentation only; no code or results changed.
+
 ## v3.0.1 (December 2026)
 
 Documentation and code-comment corrections to v3.0. No analysis code, statistical method, dataset, estimate or output changed; v3.0 and all earlier releases are unchanged.
